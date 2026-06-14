@@ -50,8 +50,10 @@ export default async function BlogPostPage({
   const author = (authorRows as
     | { full_name: string; avatar_url: string | null; role_name: string; role_display: string }[]
     | null)?.[0];
-  // Role label comes from the COO-editable display name; hidden for normal staff.
-  const roleLabel = author && author.role_name !== "staff" ? author.role_display : null;
+  // Role label comes from the COO-editable display name; hidden for normal
+  // staff. Strip any internal " - …" qualifier (e.g. "COO - Super Admin" → "COO").
+  const roleLabel =
+    author && author.role_name !== "staff" ? author.role_display.split(" - ")[0].trim() : null;
 
 
   return (
