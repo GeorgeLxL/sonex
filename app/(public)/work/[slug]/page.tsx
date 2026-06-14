@@ -43,7 +43,6 @@ export default async function CaseStudyPage({
   if (!work) notFound();
 
   const service = work.services as { slug: string; title: string } | null;
-  const paragraphs = (work.body as string).split(/\n{2,}/).filter((p) => p.trim());
 
   return (
     <>
@@ -88,12 +87,8 @@ export default async function CaseStudyPage({
             />
           )}
 
-          <div className="mt-8 space-y-5">
-            {paragraphs.map((p, i) => (
-              <p key={i} className="font-light leading-relaxed text-ink/80">
-                {p}
-              </p>
-            ))}
+          <div className="mt-8 whitespace-pre-wrap font-light leading-relaxed text-ink/80">
+            {work.body}
           </div>
 
           {(work.technologies ?? []).length > 0 && (

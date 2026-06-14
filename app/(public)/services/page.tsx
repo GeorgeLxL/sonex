@@ -75,7 +75,7 @@ export default async function ServicesPage() {
               <h2 className="font-display text-2xl font-medium tracking-tight md:text-3xl">{s.title}</h2>
             </div>
 
-            <p className="mt-6 max-w-4xl font-light leading-relaxed text-muted">{s.description}</p>
+            <p className="mt-6 max-w-4xl whitespace-pre-wrap font-light leading-relaxed text-muted">{s.description}</p>
 
             {(s.offerings ?? []).length > 0 && (
               <p className="mt-6 max-w-4xl font-display text-lg font-medium leading-relaxed">
