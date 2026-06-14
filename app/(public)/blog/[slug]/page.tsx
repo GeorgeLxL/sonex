@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { Section } from "@/components/public/sections";
+import { PrevNextNav, type NavLink } from "@/components/public/prev-next-nav";
 import { formatDateHuman } from "@/lib/dates";
 import { initials } from "@/lib/utils";
 
@@ -54,6 +55,19 @@ export default async function BlogPostPage({
   // staff. Strip any internal " - …" qualifier (e.g. "COO - Super Admin" → "COO").
   const roleLabel =
     author && author.role_name !== "staff" ? author.role_display.split(" - ")[0].trim() : null;
+
+  // Adjacent posts (newest-first ordering) for prev/next navigation.
+  const { data: navList } = await db
+    .from("blog_posts")
+    .select("id, slug, title")
+    .eq("approval_status", "approved")
+    .order("published_at", { ascending: false });
+  const list = navList ?? [];
+  const idx = list.findIndex((x) => x.id === post.id);
+  const toLink = (p: (typeof list)[number] | undefined): NavLink =>
+    p ? { href: `/blog/${p.slug}`, title: p.title } : null;
+  const olderPost = idx >= 0 ? toLink(list[idx + 1]) : null;
+  const newerPost = idx > 0 ? toLink(list[idx - 1]) : null;
 
 
   return (
@@ -112,6 +126,8 @@ export default async function BlogPostPage({
               </div>
             </div>
           </div>
+
+          <PrevNextNav prev={olderPost} next={newerPost} />
         </div>
       </Section>
     </article>

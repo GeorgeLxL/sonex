@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { Section, CtaBand } from "@/components/public/sections";
 import { TechChips } from "@/components/public/tech-chip";
+import { PrevNextNav, type NavLink } from "@/components/public/prev-next-nav";
 
 export async function generateMetadata({
   params,
@@ -43,6 +44,19 @@ export default async function CaseStudyPage({
   if (!work) notFound();
 
   const service = work.services as { slug: string; title: string } | null;
+
+  // Adjacent case studies (by sort order) for prev/next navigation.
+  const { data: navList } = await db
+    .from("case_studies")
+    .select("id, slug, title")
+    .eq("is_published", true)
+    .order("sort_order");
+  const list = navList ?? [];
+  const idx = list.findIndex((x) => x.id === work.id);
+  const toLink = (c: (typeof list)[number] | undefined): NavLink =>
+    c ? { href: `/work/${c.slug}`, title: c.title } : null;
+  const prevWork = idx > 0 ? toLink(list[idx - 1]) : null;
+  const nextWork = idx >= 0 ? toLink(list[idx + 1]) : null;
 
   return (
     <>
@@ -97,6 +111,8 @@ export default async function CaseStudyPage({
               <TechChips items={work.technologies as string[]} />
             </div>
           )}
+
+          <PrevNextNav prev={prevWork} next={nextWork} />
         </div>
       </Section>
 
