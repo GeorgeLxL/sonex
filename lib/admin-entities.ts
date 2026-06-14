@@ -112,6 +112,7 @@ export const ENTITIES: Record<string, EntityDef> = {
       { name: "slug", label: "Slug", type: "text", required: true },
       { name: "excerpt", label: "Excerpt", type: "textarea" },
       { name: "body", label: "Body", type: "textarea" },
+      { name: "is_published", label: "Published", type: "bool" },
     ],
   },
   faqs: {

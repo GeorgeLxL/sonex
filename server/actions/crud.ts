@@ -111,7 +111,7 @@ export async function uploadCmsImage(
 }
 
 const REVALIDATE: Record<string, string[]> = {
-  website: ["/", "/services", "/work", "/about", "/careers", "/contact", "/admin/website"],
+  website: ["/", "/services", "/work", "/blog", "/about", "/careers", "/contact", "/admin/website"],
   recruitment: ["/careers", "/admin/recruitment"],
   clients: ["/admin/clients"],
   finance: ["/admin/finance"],
@@ -137,6 +137,12 @@ export async function upsertEntity(
 
   const row = sanitize(entity.fields, raw);
   if (typeof row === "string") return fail(row);
+
+  // Blog public visibility is gated by approval_status, so keep it in sync
+  // with the "Published" checkbox (website editors publish/unpublish directly).
+  if (entityKey === "blog_posts" && "is_published" in row) {
+    row.approval_status = row.is_published ? "approved" : "draft";
+  }
 
   const db = await supabaseServer();
   if (!id && entity.authorField) row[entity.authorField] = auth.userId;

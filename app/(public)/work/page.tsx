@@ -4,18 +4,21 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { Section, CtaBand } from "@/components/public/sections";
 import { WorkCard, type WorkCardData } from "@/components/public/work-card";
 import { PageHero } from "@/components/public/page-hero";
+import { Pagination } from "@/components/public/pagination";
 
 export const metadata: Metadata = {
   title: "Work",
   description: "Products we designed, built and shipped — case studies across web, mobile, ERP and AI.",
 };
 
+const PAGE_SIZE = 10;
+
 export default async function WorkPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string }>;
+  searchParams: Promise<{ service?: string; page?: string }>;
 }) {
-  const { service } = await searchParams;
+  const { service, page: pageParam } = await searchParams;
   const db = await supabaseServer();
   const { data: all } = await db
     .from("case_studies")
@@ -45,6 +48,17 @@ export default async function WorkPage({
   );
   const filtered = service ? works.filter((w) => w.service_slug === service) : works;
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const page = Math.min(Math.max(1, parseInt(pageParam ?? "1", 10) || 1), totalPages);
+  const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const makeHref = (p: number) => {
+    const params = new URLSearchParams();
+    if (service) params.set("service", service);
+    if (p > 1) params.set("page", String(p));
+    const qs = params.toString();
+    return qs ? `/work?${qs}` : "/work";
+  };
+
   return (
     <>
       <PageHero title="Our work" sub="Products we designed, built and shipped." bg='work' />
@@ -69,11 +83,14 @@ export default async function WorkPage({
         </div>
 
         {filtered.length > 0 ? (
-          <div className="grid gap-px border border-accent/15 bg-accent/15">
-            {filtered.map((w) => (
-              <WorkCard key={w.id} work={w as WorkCardData} />
-            ))}
-          </div>
+          <>
+            <div className="grid gap-px border border-accent/15 bg-accent/15">
+              {pageItems.map((w) => (
+                <WorkCard key={w.id} work={w as WorkCardData} />
+              ))}
+            </div>
+            <Pagination page={page} totalPages={totalPages} makeHref={makeHref} />
+          </>
         ) : (
           <p className="text-sm font-light text-muted">No case studies for this service yet.</p>
         )}

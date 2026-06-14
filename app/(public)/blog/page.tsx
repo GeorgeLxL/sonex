@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { Section } from "@/components/public/sections";
 import { PageHero } from "@/components/public/page-hero";
+import { Pagination } from "@/components/public/pagination";
 import { formatDateHuman } from "@/lib/dates";
 
 export const metadata: Metadata = {
@@ -11,13 +12,31 @@ export const metadata: Metadata = {
   description: "Engineering notes, product thinking and stories from the Sonex-Digital team.",
 };
 
-export default async function BlogPage() {
+const PAGE_SIZE = 12;
+
+export default async function BlogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const { page: pageParam } = await searchParams;
   const db = await supabaseServer();
+
+  const { count } = await db
+    .from("blog_posts")
+    .select("id", { count: "exact", head: true })
+    .eq("approval_status", "approved");
+  const total = count ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(Math.max(1, parseInt(pageParam ?? "1", 10) || 1), totalPages);
+  const from = (page - 1) * PAGE_SIZE;
+
   const { data: posts } = await db
     .from("blog_posts")
     .select("id, slug, title, excerpt, cover_url, author_name, published_at")
     .eq("approval_status", "approved")
-    .order("published_at", { ascending: false });
+    .order("published_at", { ascending: false })
+    .range(from, from + PAGE_SIZE - 1);
 
   return (
     <>
@@ -46,6 +65,7 @@ export default async function BlogPage() {
           ))}
         </div>
       )}
+      <Pagination page={page} totalPages={totalPages} makeHref={(p) => (p === 1 ? "/blog" : `/blog?page=${p}`)} />
     </Section>
     </>
   );
