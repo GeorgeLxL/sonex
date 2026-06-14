@@ -18,6 +18,7 @@ function buildNav(auth: AuthContext): { title: string; items: NavItem[] }[] {
       items: [
         { href: "/ceo", label: "Executive dashboard", icon: "ceo" },
         { href: "/workspace/notifications", label: "Notifications", icon: "bell" },
+        { href: "/workspace/blog", label: "My blog posts", icon: "blog" },
         { href: "/workspace/profile", label: "Profile", icon: "profile" },
       ],
     });

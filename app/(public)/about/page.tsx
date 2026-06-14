@@ -125,7 +125,7 @@ export default async function AboutPage() {
                     alt={p.full_name}
                     loading="lazy"
                     decoding="async"
-                    className="h-20 w-20 shrink-0 border border-accent/30 object-cover grayscale"
+                    className="h-20 w-20 shrink-0 border border-accent/30 object-cover"
                   />
                 ) : (
                   <div className="flex h-20 w-20 shrink-0 items-center justify-center border border-accent/30 font-mono text-lg text-accent">
