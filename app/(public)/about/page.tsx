@@ -112,11 +112,11 @@ export default async function AboutPage() {
       {leaders.length > 0 && (
         <Section tint id="leadership">
           <SectionTitle kicker="Leadership" title="Leadership team" />
-          <div className="grid gap-px border border-accent/15 bg-accent/15 sm:grid-cols-2">
+          <div className="grid gap-px border border-accent/15 bg-accent/15">
             {leaders.map((p) => (
               <div
                 key={p.role_name}
-                className="flex gap-5 bg-bg p-7 transition-colors hover:bg-surface-2"
+                className="flex flex-col gap-6 bg-bg p-7 transition-colors hover:bg-surface-2 sm:flex-row sm:gap-8 sm:p-8"
               >
                 {p.avatar_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -125,19 +125,19 @@ export default async function AboutPage() {
                     alt={p.full_name}
                     loading="lazy"
                     decoding="async"
-                    className="h-20 w-20 shrink-0 border border-accent/30 object-cover"
+                    className="h-56 w-44 shrink-0 border border-accent/30 object-cover object-top"
                   />
                 ) : (
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center border border-accent/30 font-mono text-lg text-accent">
+                  <div className="flex h-56 w-44 shrink-0 items-center justify-center border border-accent/30 font-mono text-2xl text-accent">
                     {initials(p.full_name)}
                   </div>
                 )}
-                <div>
-                  <div className="font-display text-xl font-medium">{p.full_name}</div>
-                  <div className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-accent">
+                <div className="sm:pt-1">
+                  <div className="font-display text-2xl font-medium">{p.full_name}</div>
+                  <div className="mt-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-accent">
                     {ROLE_LABEL[p.role_name] ?? p.role_name.toUpperCase()}
                   </div>
-                  {p.bio && <p className="mt-3 text-sm font-light leading-relaxed text-muted">{p.bio}</p>}
+                  {p.bio && <p className="mt-4 whitespace-pre-wrap text-sm font-light leading-relaxed text-muted">{p.bio}</p>}
                 </div>
               </div>
             ))}

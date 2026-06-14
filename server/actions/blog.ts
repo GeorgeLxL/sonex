@@ -39,7 +39,7 @@ const postSchema = z.object({
   submit: z.boolean().default(true),
 });
 
-const MAX_BANNER_BYTES = 1024 * 1024; // Next server-action body limit is 1 MB
+const MAX_BANNER_BYTES = 5 * 1024 * 1024; // headroom under the 8 MB server-action body limit
 const BANNER_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -49,7 +49,7 @@ const BANNER_TYPES: Record<string, string> = {
 async function uploadBanner(file: File): Promise<{ url?: string; error?: string }> {
   const ext = BANNER_TYPES[file.type];
   if (!ext) return { error: "Banner must be a JPG, PNG or WebP image" };
-  if (file.size > MAX_BANNER_BYTES) return { error: "Banner must be under 1 MB - compress the image and retry" };
+  if (file.size > MAX_BANNER_BYTES) return { error: "Banner must be under 5 MB - compress the image and retry" };
 
   const admin = supabaseAdmin();
   const path = `blog/${crypto.randomUUID()}.${ext}`;

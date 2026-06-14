@@ -43,6 +43,16 @@ export default async function BlogPostPage({
     .maybeSingle();
   if (!post) notFound();
 
+  // Anon-safe author card (name, avatar, role) via security-definer RPC.
+  const { data: authorRows } = post.author_id
+    ? await db.rpc("public_post_author", { p_author: post.author_id })
+    : { data: null };
+  const author = (authorRows as
+    | { full_name: string; avatar_url: string | null; role_name: string; role_display: string }[]
+    | null)?.[0];
+  // Role label comes from the COO-editable display name; hidden for normal staff.
+  const roleLabel = author && author.role_name !== "staff" ? author.role_display : null;
+
 
   return (
     <article>
@@ -78,12 +88,26 @@ export default async function BlogPostPage({
           </div>
 
           <div className="mt-10 flex items-center gap-4 border-t border-accent/15 pt-8">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-accent/30 font-mono text-sm text-accent">
-              {initials(post.author_name)}
-            </span>
+            {author?.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={author.avatar_url}
+                alt={post.author_name}
+                loading="lazy"
+                decoding="async"
+                className="h-12 w-12 shrink-0 border border-accent/30 object-cover"
+              />
+            ) : (
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center border border-accent/30 font-mono text-sm text-accent">
+                {initials(post.author_name)}
+              </span>
+            )}
             <div>
               <div className="font-mono text-[0.65rem] uppercase tracking-[0.15em] text-muted">Written by</div>
-              <div className="mt-0.5 font-display text-base font-medium">{post.author_name}</div>
+              <div className="mt-0.5 font-display text-base font-medium">
+                {post.author_name}
+                {roleLabel && <span className="font-light text-muted"> ({roleLabel})</span>}
+              </div>
             </div>
           </div>
         </div>

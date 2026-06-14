@@ -165,9 +165,14 @@ function PostDialog({
   async function handleSubmit(formData: FormData) {
     setPending(true);
     setError(null);
-    const result = await onSubmit(formData);
-    setPending(false);
-    if (!result.ok) setError(result.error ?? "Failed");
+    try {
+      const result = await onSubmit(formData);
+      if (!result.ok) setError(result.error ?? "Failed");
+    } catch {
+      setError("Upload failed — the image may be too large. Try a smaller file.");
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -178,7 +183,7 @@ function PostDialog({
           <Input name="title" required maxLength={300} defaultValue={post?.title} />
         </div>
         <div>
-          <Label>Banner image (JPG/PNG/WebP, max 1 MB{post?.cover_url ? " — leave empty to keep current" : ""})</Label>
+          <Label>Banner image (JPG/PNG/WebP, max 5 MB{post?.cover_url ? " — leave empty to keep current" : ""})</Label>
           <FileInput name="banner" accept="image/jpeg,image/png,image/webp" label="Choose image" />
         </div>
         <div>

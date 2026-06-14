@@ -202,3 +202,17 @@ update blog_posts set cover_url = '/covers/blog-2.svg'
  where slug = 'erp-mvp-scope' and cover_url is null;
 update blog_posts set cover_url = '/covers/blog-3.svg'
  where slug = 'realtime-when-it-matters' and cover_url is null;
+
+-- ---------------- 10. public author card for blog posts ----------
+-- Lets anonymous blog readers see an author's name, avatar and role
+-- (profiles are RLS-restricted), exposing only non-sensitive fields.
+create or replace function public_post_author(p_author uuid)
+returns table (full_name text, avatar_url text, role_name text, role_display text)
+language sql stable security definer set search_path = public as $$
+  select p.full_name, p.avatar_url, r.name, r.display_name
+    from profiles p
+    join roles r on r.id = p.role_id
+   where p.id = p_author
+$$;
+revoke all on function public_post_author(uuid) from public;
+grant execute on function public_post_author(uuid) to anon, authenticated;

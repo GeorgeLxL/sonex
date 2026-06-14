@@ -190,6 +190,20 @@ $$;
 revoke all on function public_leadership from public;
 grant execute on function public_leadership to anon, authenticated;
 
+-- Public author card for blog posts: name, avatar and role for one author.
+-- Security definer so anonymous blog readers can see it (profiles are RLS-
+-- restricted to authenticated users); exposes only non-sensitive fields.
+create or replace function public_post_author(p_author uuid)
+returns table (full_name text, avatar_url text, role_name text, role_display text)
+language sql stable security definer set search_path = public as $$
+  select p.full_name, p.avatar_url, r.name, r.display_name
+    from profiles p
+    join roles r on r.id = p.role_id
+   where p.id = p_author
+$$;
+revoke all on function public_post_author(uuid) from public;
+grant execute on function public_post_author(uuid) to anon, authenticated;
+
 create table services (
   id           uuid primary key default gen_random_uuid(),
   slug         text unique not null,

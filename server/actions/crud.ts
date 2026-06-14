@@ -98,7 +98,7 @@ export async function uploadCmsImage(
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "No file" };
   const ext = IMAGE_TYPES[file.type];
   if (!ext) return { ok: false, error: "Image must be JPG, PNG or WebP" };
-  if (file.size > 1024 * 1024) return { ok: false, error: "Image must be under 1 MB" };
+  if (file.size > 5 * 1024 * 1024) return { ok: false, error: "Image must be under 5 MB" };
 
   const { supabaseAdmin } = await import("@/lib/supabase/admin");
   const admin = supabaseAdmin();
