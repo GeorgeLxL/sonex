@@ -183,7 +183,7 @@ function PostDialog({
           <Input name="title" required maxLength={300} defaultValue={post?.title} />
         </div>
         <div>
-          <Label>Banner image (JPG/PNG/WebP, max 5 MB{post?.cover_url ? " — leave empty to keep current" : ""})</Label>
+          <Label>Banner image (JPG/PNG/WebP, max 1 MB{post?.cover_url ? " — leave empty to keep current" : ""})</Label>
           <FileInput name="banner" accept="image/jpeg,image/png,image/webp" label="Choose image" />
         </div>
         <div>
