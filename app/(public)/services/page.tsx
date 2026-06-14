@@ -10,7 +10,7 @@ import { ServiceCard, splitFeatured } from "@/components/public/service-card";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Web, mobile, ERP, SaaS, AI and cloud — six disciplines, one senior team. Every engagement ships production software.",
+    "Web, mobile, ERP, SaaS, AI and cloud — We work in different ways depending on the challenge, but the goal is always the same: software that people actually use and businesses can rely on.",
 };
 
 interface ProcessStep {
@@ -31,7 +31,7 @@ export default async function ServicesPage() {
     <>
       <PageHero
         title="Services"
-        sub="Six disciplines, one senior team. Every engagement ships production software."
+        sub="We work in different ways depending on the challenge, but the goal is always the same: software that people actually use and businesses can rely on."
         bg='services'
       />
 
