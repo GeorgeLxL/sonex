@@ -181,9 +181,15 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
           <Input id="ap-country" name="country" required maxLength={100} />
         </div>
       </div>
-      <div>
-        <label htmlFor="ap-linkedin" className={lbl}>LinkedIn *</label>
-        <Input id="ap-linkedin" name="linkedin" type="url" required placeholder="https://linkedin.com/in/…" />
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label htmlFor="ap-linkedin" className={lbl}>LinkedIn *</label>
+          <Input id="ap-linkedin" name="linkedin" type="url" required placeholder="https://linkedin.com/in/…" />
+        </div>
+        <div>
+          <label htmlFor="ap-salary" className={lbl}>Salary range *</label>
+          <Input id="ap-salary" name="salary_range" required maxLength={100} placeholder="e.g. $120k–$150k" />
+        </div>
       </div>
       <div>
         <label className={lbl}>Resume * (PDF or Word, max 1 MB)</label>

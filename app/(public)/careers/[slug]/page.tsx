@@ -48,7 +48,6 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
         <div className="mt-3 flex flex-wrap gap-4 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-accent">
           <span className="inline-flex items-center gap-1.5"><Briefcase size={13} /> {job.department} · {job.employment_type}</span>
           <span className="inline-flex items-center gap-1.5"><MapPin size={13} /> {job.location}</span>
-          {job.salary_range && <span>{job.salary_range}</span>}
         </div>
 
         {job.description && (

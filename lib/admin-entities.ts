@@ -140,7 +140,6 @@ export const ENTITIES: Record<string, EntityDef> = {
       { name: "employment_type", label: "Type", type: "select", options: ["Full-time", "Part-time", "Contract"] },
       { name: "description", label: "Description", type: "textarea" },
       { name: "requirements", label: "Requirements", type: "textarea" },
-      { name: "salary_range", label: "Salary range", type: "text" },
       { name: "sort_order", label: "Sort order", type: "number" },
       { name: "is_open", label: "Open", type: "bool" },
     ],

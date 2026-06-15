@@ -297,7 +297,6 @@ create table job_posts (
   employment_type text not null default 'Full-time',
   description     text not null default '',
   requirements    text not null default '',
-  salary_range    text,
   is_open         boolean not null default true,
   sort_order      int not null default 0,
   created_at      timestamptz not null default now()
@@ -311,6 +310,7 @@ create table candidates (
   phone        text,
   country      text,
   linkedin     text,
+  salary_range text,
   resume_url   text,
   portfolio    text,
   cover_letter text,
@@ -1380,10 +1380,10 @@ insert into faqs (question, answer, sort_order) values
   ('What happens after launch?', 'Monitoring, support and iteration. Launch day starts the relationship - most of our clients ship with us for years.', 6);
 
 -- ---------------- job posts ------------------------------------------
-insert into job_posts (slug, title, department, location, employment_type, description, requirements, salary_range, is_open, sort_order) values
-  ('senior-full-stack-engineer', 'Senior Full-Stack Engineer', 'Engineering', 'Remote', 'Full-time', 'Own features end-to-end across Next.js frontends and PostgreSQL backends for client products. Weekly demos, no on-call.', '5+ years building production web apps; strong TypeScript; comfort with SQL and system design; clear written communication.', '$120k-$160k', true, 1),
-  ('product-designer', 'Product Designer', 'Design', 'Remote', 'Full-time', 'Design flows, prototypes and design systems for B2B products, working directly with engineers and clients.', '4+ years in product design; strong Figma; experience designing complex dashboards or internal tools.', '$95k-$130k', true, 2),
-  ('devops-engineer', 'DevOps Engineer', 'Engineering', 'Remote', 'Contract', 'Build and maintain CI/CD, IaC and observability across client projects on AWS and Vercel.', 'Terraform or Pulumi; GitHub Actions; production AWS experience; security mindset.', '$90-$120/hr', true, 3);
+insert into job_posts (slug, title, department, location, employment_type, description, requirements, is_open, sort_order) values
+  ('senior-full-stack-engineer', 'Senior Full-Stack Engineer', 'Engineering', 'Remote', 'Full-time', 'Own features end-to-end across Next.js frontends and PostgreSQL backends for client products. Weekly demos, no on-call.', '5+ years building production web apps; strong TypeScript; comfort with SQL and system design; clear written communication.', true, 1),
+  ('product-designer', 'Product Designer', 'Design', 'Remote', 'Full-time', 'Design flows, prototypes and design systems for B2B products, working directly with engineers and clients.', '4+ years in product design; strong Figma; experience designing complex dashboards or internal tools.', true, 2),
+  ('devops-engineer', 'DevOps Engineer', 'Engineering', 'Remote', 'Contract', 'Build and maintain CI/CD, IaC and observability across client projects on AWS and Vercel.', 'Terraform or Pulumi; GitHub Actions; production AWS experience; security mindset.', true, 3);
 
 -- ---------------- blog posts -------------------------------------------
 insert into blog_posts (slug, title, excerpt, body, cover_url, is_published, approval_status) values

@@ -50,7 +50,6 @@ export default async function CareersPage() {
                   <div className="mt-2 flex flex-wrap gap-4 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-accent">
                     <span className="inline-flex items-center gap-1.5"><Briefcase size={13} /> {j.department} · {j.employment_type}</span>
                     <span className="inline-flex items-center gap-1.5"><MapPin size={13} /> {j.location}</span>
-                    {j.salary_range && <span>{j.salary_range}</span>}
                   </div>
                 </div>
                 <span className="text-accent/60 transition-colors group-hover:text-accent">

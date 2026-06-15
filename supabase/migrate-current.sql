@@ -231,3 +231,7 @@ update job_posts
  where slug is null;
 create unique index if not exists job_posts_slug_key on job_posts (slug);
 alter table job_posts alter column slug set not null;
+
+-- ---------------- 13. salary: off the posting, onto the application
+alter table job_posts  drop column if exists salary_range;
+alter table candidates add column if not exists salary_range text;

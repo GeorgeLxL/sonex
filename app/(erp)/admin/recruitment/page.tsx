@@ -73,6 +73,7 @@ export default async function RecruitmentPage({
                 {String(row.email ?? "")}
                 {row.phone ? ` · ${row.phone}` : ""}
                 {row.country ? ` · ${row.country}` : ""}
+                {row.salary_range ? ` · ${row.salary_range}` : ""}
               </div>
               <div className="flex flex-wrap gap-3">
                 {typeof row.resume_url === "string" && row.resume_url && (
