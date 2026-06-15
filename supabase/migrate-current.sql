@@ -216,3 +216,18 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public_post_author(uuid) from public;
 grant execute on function public_post_author(uuid) to anon, authenticated;
+
+-- ---------------- 11. richer candidate applications --------------
+alter table candidates add column if not exists country   text;
+alter table candidates add column if not exists linkedin  text;
+alter table candidates add column if not exists portfolio text;
+
+-- ---------------- 12. job post slugs (pretty careers URLs) -------
+alter table job_posts add column if not exists slug text;
+-- backfill from title; the id fragment guarantees uniqueness.
+update job_posts
+   set slug = trim(both '-' from regexp_replace(lower(title), '[^a-z0-9]+', '-', 'g'))
+              || '-' || substr(id::text, 1, 4)
+ where slug is null;
+create unique index if not exists job_posts_slug_key on job_posts (slug);
+alter table job_posts alter column slug set not null;

@@ -69,12 +69,28 @@ export default async function RecruitmentPage({
           rows.map((row) => [
             row.id,
             <div key={row.id} className="mt-1 space-y-0.5 text-xs text-muted">
-              <div>{String(row.email ?? "")}{row.phone ? ` · ${row.phone}` : ""}</div>
-              {typeof row.resume_url === "string" && row.resume_url && (
-                <a href={row.resume_url} target="_blank" rel="noreferrer" className="text-accent hover:underline">
-                  Resume / portfolio
-                </a>
-              )}
+              <div>
+                {String(row.email ?? "")}
+                {row.phone ? ` · ${row.phone}` : ""}
+                {row.country ? ` · ${row.country}` : ""}
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {typeof row.resume_url === "string" && row.resume_url && (
+                  <a href={row.resume_url} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                    Resume
+                  </a>
+                )}
+                {typeof row.linkedin === "string" && row.linkedin && (
+                  <a href={row.linkedin} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                    LinkedIn
+                  </a>
+                )}
+                {typeof row.portfolio === "string" && row.portfolio && (
+                  <a href={row.portfolio} target="_blank" rel="noreferrer" className="text-accent hover:underline">
+                    Portfolio
+                  </a>
+                )}
+              </div>
               {typeof row.cover_letter === "string" && row.cover_letter && (
                 <div className="max-w-md whitespace-pre-wrap">{row.cover_letter}</div>
               )}

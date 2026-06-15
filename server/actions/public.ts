@@ -68,11 +68,40 @@ const applicationSchema = z.object({
   job_post_id: z.string().uuid(),
   name: z.string().trim().min(1, "Name is required").max(200),
   email: z.string().trim().email("Valid email required"),
-  phone: z.string().trim().max(50).optional(),
-  resume_url: z.string().trim().url("Resume link must be a valid URL").max(500).or(z.literal("")),
+  phone: z.string().trim().min(1, "Phone is required").max(50),
+  country: z.string().trim().min(1, "Country is required").max(100),
+  linkedin: z.string().trim().url("LinkedIn must be a valid URL").max(500),
+  resume_url: z.string().trim().url("Please upload your resume").max(1000),
+  portfolio: z.string().trim().url("Portfolio must be a valid URL").max(500).or(z.literal("")).optional(),
   cover_letter: z.string().trim().max(5000).optional(),
   website: z.string().max(0).optional(), // honeypot
 });
+
+const RESUME_TYPES: Record<string, string> = {
+  "application/pdf": "pdf",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+};
+
+/** Public resume upload (pre-upload pattern): the applicant's browser uploads
+ *  the file first and the form submits only the resulting URL, keeping the
+ *  application request small. Validates type and size. */
+export async function uploadResume(
+  formData: FormData,
+): Promise<{ ok: boolean; error?: string; url?: string }> {
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: "No file" };
+  const ext = RESUME_TYPES[file.type];
+  if (!ext) return { ok: false, error: "Resume must be a PDF or Word document" };
+  if (file.size > 1024 * 1024) return { ok: false, error: "Resume must be under 1 MB" };
+
+  const { supabaseAdmin } = await import("@/lib/supabase/admin");
+  const admin = supabaseAdmin();
+  const path = `resumes/${crypto.randomUUID()}.${ext}`;
+  const { error } = await admin.storage.from("media").upload(path, file, { contentType: file.type });
+  if (error) return { ok: false, error: `Upload failed: ${error.message}` };
+  return { ok: true, url: admin.storage.from("media").getPublicUrl(path).data.publicUrl };
+}
 
 export async function submitApplication(
   _prev: PublicFormState,
@@ -101,8 +130,11 @@ export async function submitApplication(
     job_post_id: row.job_post_id,
     name: row.name,
     email: row.email,
-    phone: row.phone || null,
-    resume_url: row.resume_url || null,
+    phone: row.phone,
+    country: row.country,
+    linkedin: row.linkedin,
+    resume_url: row.resume_url,
+    portfolio: row.portfolio || null,
     cover_letter: row.cover_letter || null,
   });
   if (error) return { ok: false, error: "Could not submit your application. Please try again." };

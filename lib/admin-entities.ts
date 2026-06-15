@@ -134,6 +134,7 @@ export const ENTITIES: Record<string, EntityDef> = {
     orderBy: "sort_order",
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
+      { name: "slug", label: "Slug (URL)", type: "text", required: true },
       { name: "department", label: "Department", type: "text" },
       { name: "location", label: "Location", type: "text" },
       { name: "employment_type", label: "Type", type: "select", options: ["Full-time", "Part-time", "Contract"] },

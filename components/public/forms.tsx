@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { submitInquiry, submitApplication, type PublicFormState } from "@/server/actions/public";
-import { Input, Textarea, Select } from "@/components/ui";
+import { submitInquiry, submitApplication, uploadResume, type PublicFormState } from "@/server/actions/public";
+import { Input, Textarea, FileInput } from "@/components/ui";
 import { getRecaptchaToken } from "@/lib/recaptcha";
 
 const initial: PublicFormState = { ok: false };
@@ -92,7 +92,54 @@ export function ContactForm() {
   );
 }
 
-export function ApplicationForm({ jobs }: { jobs: { id: string; title: string }[] }) {
+/** Resume picker that uploads on selection and stores the URL in a hidden
+ *  input, so the application submit stays small (under the body limit). */
+function ResumeField() {
+  const [url, setUrl] = useState("");
+  const [name, setName] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  return (
+    <div className="space-y-2">
+      <input type="hidden" name="resume_url" value={url} />
+      <FileInput
+        accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        label="Upload resume"
+        disabled={busy}
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          setBusy(true);
+          setError(null);
+          setUrl("");
+          setName(file.name);
+          const fd = new FormData();
+          fd.append("file", file);
+          try {
+            const res = await uploadResume(fd);
+            if (!res.ok || !res.url) {
+              setError(res.error ?? "Upload failed");
+              setName(null);
+            } else {
+              setUrl(res.url);
+            }
+          } catch {
+            setError("Upload failed — the file may be too large (max 1 MB).");
+            setName(null);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
+      {busy && <p className="text-xs text-muted">Uploading…</p>}
+      {url && name && <p className="text-xs text-accent">Uploaded: {name}</p>}
+      {error && <p className="text-xs text-danger">{error}</p>}
+    </div>
+  );
+}
+
+export function ApplicationForm({ jobId }: { jobId: string }) {
   const [state, action, pending] = useActionState(
     async (prev: PublicFormState, formData: FormData) => {
       const token = await getRecaptchaToken("apply");
@@ -113,39 +160,42 @@ export function ApplicationForm({ jobs }: { jobs: { id: string; title: string }[
 
   return (
     <form action={action} className="space-y-6">
-      <div>
-        <label htmlFor="apply-position" className={lbl}>Position *</label>
-        <Select id="apply-position" name="job_post_id" required defaultValue={jobs[0]?.id}>
-          {jobs.map((j) => (
-            <option key={j.id} value={j.id}>
-              {j.title}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <input type="hidden" name="job_post_id" value={jobId} />
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label htmlFor="apply-name" className={lbl}>Name *</label>
-          <Input id="apply-name" name="name" required maxLength={200} />
+          <label htmlFor="ap-name" className={lbl}>Name *</label>
+          <Input id="ap-name" name="name" required maxLength={200} />
         </div>
         <div>
-          <label htmlFor="apply-email" className={lbl}>Email *</label>
-          <Input id="apply-email" name="email" type="email" required />
+          <label htmlFor="ap-email" className={lbl}>Email *</label>
+          <Input id="ap-email" name="email" type="email" required />
         </div>
       </div>
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label htmlFor="apply-phone" className={lbl}>Phone</label>
-          <Input id="apply-phone" name="phone" maxLength={50} />
+          <label htmlFor="ap-phone" className={lbl}>Phone *</label>
+          <Input id="ap-phone" name="phone" type="tel" required maxLength={50} />
         </div>
         <div>
-          <label htmlFor="apply-resume" className={lbl}>Resume / portfolio URL</label>
-          <Input id="apply-resume" name="resume_url" type="url" placeholder="https://…" />
+          <label htmlFor="ap-country" className={lbl}>Country *</label>
+          <Input id="ap-country" name="country" required maxLength={100} />
         </div>
       </div>
       <div>
-        <label htmlFor="apply-cover" className={lbl}>Cover letter</label>
-        <Textarea id="apply-cover" name="cover_letter" rows={5} maxLength={5000} placeholder="Why this role, why you." />
+        <label htmlFor="ap-linkedin" className={lbl}>LinkedIn *</label>
+        <Input id="ap-linkedin" name="linkedin" type="url" required placeholder="https://linkedin.com/in/…" />
+      </div>
+      <div>
+        <label className={lbl}>Resume * (PDF or Word, max 1 MB)</label>
+        <ResumeField />
+      </div>
+      <div>
+        <label htmlFor="ap-portfolio" className={lbl}>Portfolio</label>
+        <Input id="ap-portfolio" name="portfolio" type="url" placeholder="https://…" />
+      </div>
+      <div>
+        <label htmlFor="ap-cover" className={lbl}>Cover letter</label>
+        <Textarea id="ap-cover" name="cover_letter" rows={5} maxLength={5000} placeholder="Why this role, why you." />
       </div>
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       {state.error && <p className="text-sm text-danger">{state.error}</p>}

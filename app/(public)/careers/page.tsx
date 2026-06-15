@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { CheckCircle2, MapPin, Briefcase } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, MapPin, Briefcase, ArrowRight } from "lucide-react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getContent, text, list } from "@/lib/content";
 import { Section, SectionTitle } from "@/components/public/sections";
 import { PageHero } from "@/components/public/page-hero";
-import { ApplicationForm } from "@/components/public/forms";
 
 export const metadata: Metadata = {
   title: "Careers",
@@ -37,24 +37,29 @@ export default async function CareersPage() {
 
       <Section>
         <SectionTitle kicker="Open positions" title={openJobs.length ? "We're hiring" : "No open positions right now"} sub={openJobs.length ? undefined : "Check back soon, or send a speculative application via the contact page."} />
-        <div className="border border-accent/15">
-          {openJobs.map((j) => (
-            <article key={j.id} className="border-b border-accent/15 p-7 transition-colors last:border-b-0 hover:bg-surface-2">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+        {openJobs.length > 0 && (
+          <div className="border border-accent/15">
+            {openJobs.map((j) => (
+              <Link
+                key={j.id}
+                href={`/careers/${j.slug}`}
+                className="group flex flex-wrap items-center justify-between gap-4 border-b border-accent/15 p-7 transition-colors last:border-b-0 hover:bg-surface-2"
+              >
                 <div>
-                  <h3 className="font-display text-xl font-medium">{j.title}</h3>
+                  <h3 className="font-display text-xl font-medium transition-colors group-hover:text-accent">{j.title}</h3>
                   <div className="mt-2 flex flex-wrap gap-4 font-mono text-[0.7rem] uppercase tracking-[0.1em] text-accent">
                     <span className="inline-flex items-center gap-1.5"><Briefcase size={13} /> {j.department} · {j.employment_type}</span>
                     <span className="inline-flex items-center gap-1.5"><MapPin size={13} /> {j.location}</span>
                     {j.salary_range && <span>{j.salary_range}</span>}
                   </div>
                 </div>
-              </div>
-              <p className="mt-4 text-sm font-light leading-relaxed text-ink/80">{j.description}</p>
-              <p className="mt-2 text-sm font-light leading-relaxed text-muted"><span className="font-normal text-accent">Requirements:</span> {j.requirements}</p>
-            </article>
-          ))}
-        </div>
+                <span className="text-accent/60 transition-colors group-hover:text-accent">
+                  <ArrowRight size={18} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
       </Section>
 
       <Section tint>
@@ -78,15 +83,6 @@ export default async function CareersPage() {
           ))}
         </ol>
       </Section>
-
-      {openJobs.length > 0 && (
-        <Section id="apply">
-          <SectionTitle kicker="Apply" title="Application form" sub="Applications go straight to our hiring team." />
-          <div className="max-w-2xl">
-            <ApplicationForm jobs={openJobs.map((j) => ({ id: j.id, title: j.title }))} />
-          </div>
-        </Section>
-      )}
     </>
   );
 }

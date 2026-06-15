@@ -97,6 +97,49 @@
   border-color: rgb(var(--accent) / 0.55);
 }
 
+/* Admin-authored HTML (job description / requirements): restore list and
+   basic text styling that Tailwind's preflight removes. */
+.rich-text {
+  font-weight: 300;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: rgb(var(--muted));
+}
+.rich-text > * + * {
+  margin-top: 1rem;
+}
+.rich-text ul,
+.rich-text ol {
+  padding-left: 1.5rem;
+}
+.rich-text ul {
+  list-style: disc;
+}
+.rich-text ol {
+  list-style: decimal;
+}
+.rich-text li {
+  margin-top: 0.4rem;
+}
+.rich-text li::marker {
+  color: rgb(var(--accent));
+}
+.rich-text strong,
+.rich-text b {
+  font-weight: 600;
+  color: rgb(var(--ink));
+}
+.rich-text a {
+  color: rgb(var(--accent));
+  text-decoration: underline;
+}
+.rich-text h3,
+.rich-text h4 {
+  font-family: var(--font-playfair), serif;
+  font-weight: 500;
+  color: rgb(var(--ink));
+}
+
 /* Faint structural grid lines (hero backdrops). */
 .lux-grid-bg {
   background-image:
