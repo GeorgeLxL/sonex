@@ -199,11 +199,11 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor="ap-linkedin" className={lbl}>LinkedIn *</label>
-          <Input id="ap-linkedin" name="linkedin" type="url" required placeholder="https://linkedin.com/in/…" />
+          <Input id="ap-linkedin" name="linkedin" type="url" required />
         </div>
         <div>
           <label htmlFor="ap-salary" className={lbl}>Salary range *</label>
-          <Input id="ap-salary" name="salary_range" required maxLength={100} placeholder="e.g. $120k–$150k" />
+          <Input id="ap-salary" name="salary_range" required maxLength={100} />
         </div>
       </div>
       <div>
@@ -212,7 +212,7 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
       </div>
       <div>
         <label htmlFor="ap-portfolio" className={lbl}>Portfolio</label>
-        <Input id="ap-portfolio" name="portfolio" type="url" placeholder="https://…" />
+        <Input id="ap-portfolio" name="portfolio" type="url" />
       </div>
       <div>
         <label htmlFor="ap-cover" className={lbl}>Cover letter</label>
