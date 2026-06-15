@@ -2,6 +2,8 @@
 
 import { useActionState, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
+import "react-phone-number-input/style.css";
 import { submitInquiry, submitApplication, uploadResume, type PublicFormState } from "@/server/actions/public";
 import { Input, Textarea, FileInput } from "@/components/ui";
 import { getRecaptchaToken } from "@/lib/recaptcha";
@@ -139,6 +141,19 @@ function ResumeField() {
   );
 }
 
+/** International phone field; stores the E.164 value in a hidden input. */
+function PhoneField() {
+  const [value, setValue] = useState<string | undefined>(undefined);
+  const invalid = !!value && !isValidPhoneNumber(value);
+  return (
+    <div>
+      <input type="hidden" name="phone" value={value ?? ""} />
+      <PhoneInput international defaultCountry="US" value={value} onChange={setValue} />
+      {invalid && <p className="mt-1.5 text-xs text-danger">Enter a valid phone number.</p>}
+    </div>
+  );
+}
+
 export function ApplicationForm({ jobId }: { jobId: string }) {
   const [state, action, pending] = useActionState(
     async (prev: PublicFormState, formData: FormData) => {
@@ -173,8 +188,8 @@ export function ApplicationForm({ jobId }: { jobId: string }) {
       </div>
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label htmlFor="ap-phone" className={lbl}>Phone *</label>
-          <Input id="ap-phone" name="phone" type="tel" required maxLength={50} />
+          <label className={lbl}>Phone *</label>
+          <PhoneField />
         </div>
         <div>
           <label htmlFor="ap-country" className={lbl}>Country *</label>

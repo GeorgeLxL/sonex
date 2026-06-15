@@ -140,6 +140,47 @@
   color: rgb(var(--ink));
 }
 
+/* react-phone-number-input, themed to match the luxury form fields:
+   border on the container, transparent inner input, accent focus. */
+.lux .PhoneInput {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid rgb(var(--accent) / 0.2);
+  background: rgb(255 255 255 / 0.03);
+  padding: 0 1rem;
+}
+.lux .PhoneInput:focus-within {
+  border-color: rgb(var(--accent) / 0.55);
+}
+.lux .PhoneInputInput {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 0.875rem 0;
+  color: rgb(var(--ink));
+  font-size: 0.875rem;
+  font-weight: 300;
+  outline: none;
+}
+.lux .PhoneInputInput::placeholder {
+  color: rgb(var(--muted) / 0.6);
+}
+.lux .PhoneInputCountrySelect {
+  color: rgb(var(--ink));
+}
+.lux .PhoneInputCountrySelect option {
+  color: #000;
+}
+.lux .PhoneInputCountrySelectArrow {
+  color: rgb(var(--muted));
+  opacity: 0.8;
+}
+.lux .PhoneInputCountryIcon--border {
+  box-shadow: none;
+  background: transparent;
+}
+
 /* Faint structural grid lines (hero backdrops). */
 .lux-grid-bg {
   background-image:

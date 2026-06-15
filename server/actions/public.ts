@@ -68,7 +68,7 @@ const applicationSchema = z.object({
   job_post_id: z.string().uuid(),
   name: z.string().trim().min(1, "Name is required").max(200),
   email: z.string().trim().email("Valid email required"),
-  phone: z.string().trim().min(1, "Phone is required").max(50),
+  phone: z.string().trim().regex(/^\+[1-9]\d{6,14}$/, "Enter a valid phone number"),
   country: z.string().trim().min(1, "Country is required").max(100),
   linkedin: z.string().trim().url("LinkedIn must be a valid URL").max(500),
   salary_range: z.string().trim().min(1, "Salary range is required").max(100),
