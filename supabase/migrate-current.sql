@@ -235,3 +235,8 @@ alter table job_posts alter column slug set not null;
 -- ---------------- 13. salary: off the posting, onto the application
 alter table job_posts  drop column if exists salary_range;
 alter table candidates add column if not exists salary_range text;
+
+-- ---------------- 14. rename social key twitter -> x -------------
+update site_content
+   set value = (value - 'twitter') || jsonb_build_object('x', coalesce(value ->> 'twitter', ''))
+ where key = 'site.social' and value ? 'twitter';

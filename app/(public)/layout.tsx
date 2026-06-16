@@ -1,14 +1,23 @@
 import Link from "next/link";
-import { Linkedin, Twitter, Github, Facebook, Instagram, Youtube, Mail, Phone, MapPin } from "lucide-react";
+import { Linkedin, Github, Facebook, Instagram, Youtube, Mail, Phone, MapPin } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Logo } from "@/components/logo";
 import { NavLinks } from "@/components/public/nav-links";
 import { RevealInit } from "@/components/reveal-init";
 import { getContent, text } from "@/lib/content";
 
+/** X (formerly Twitter) wordmark — lucide has no X brand icon. */
+function XIcon({ size = 24 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
 const SOCIAL_ICONS = [
   { key: "linkedin", label: "LinkedIn", Icon: Linkedin },
-  { key: "twitter", label: "X", Icon: Twitter },
+  { key: "x", label: "X", Icon: XIcon },
   { key: "facebook", label: "Facebook", Icon: Facebook },
   { key: "instagram", label: "Instagram", Icon: Instagram },
   { key: "youtube", label: "YouTube", Icon: Youtube },

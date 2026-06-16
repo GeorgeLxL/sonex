@@ -1267,7 +1267,7 @@ insert into leave_types (name, is_paid, requires_time, single_day, sort_order) v
 insert into site_content (key, value) values
   ('site.name',    '{"text": "Sonex-Digital"}'),
   ('site.tagline', '{"text": "Build software that works. Ship faster. Scale smarter."}'),
-  ('site.social',  '{"linkedin": "", "twitter": "", "github": "", "facebook": "", "instagram": "", "youtube": ""}'),
+  ('site.social',  '{"linkedin": "", "x": "", "github": "", "facebook": "", "instagram": "", "youtube": ""}'),
   ('home.hero',    '{"title": "Build Software That Works. Ship Faster. Scale Smarter.", "subtitle": "Sonex-Digital is your end-to-end technology partner - from first idea to deployment and beyond. Web platforms, mobile apps, ERP systems and AI that move real business numbers.", "cta": "Get a Free Consultation"}'),
   ('home.mission', '{"title": "Our mission", "body": "Most software projects fail on communication, not code. We exist to change that: small senior teams, transparent timelines, weekly demos, and working software you can click - not status reports you have to trust."}'),
   ('home.why',     '{"title": "Why teams choose Sonex-Digital", "points": ["Senior engineers on every project - nobody learns on your budget", "Working demos every week - you watch the product grow", "Transparent pricing, realistic timelines, no hidden charges", "Domain depth across fintech, healthcare, retail and logistics"]}'),
