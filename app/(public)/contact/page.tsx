@@ -68,7 +68,7 @@ export default async function ContactPage() {
                   content,
                   "contact.info",
                   "note",
-                  "We respond to every enquiry within one business day. If your project is a good fit, we'll schedule a 30-minute call to understand the details — no pitch, no fluff.",
+                  "We respond to every inquiry within one business day. If your project is a good fit, we'll schedule a 30-minute call to understand the details — no pitch, no fluff.",
                 )}
               </p>
             </div>
