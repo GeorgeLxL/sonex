@@ -20,6 +20,7 @@ const TABS = [
   { key: "legal", label: "Legal" },
   { key: "capabilities", label: "Capabilities" },
   { key: "case_studies", label: "Case studies" },
+  { key: "products", label: "Products" },
   { key: "testimonials", label: "Testimonials" },
   { key: "blog_posts", label: "Blog" },
   { key: "faqs", label: "FAQs" },
@@ -53,6 +54,12 @@ const COLUMNS: Record<string, { key: string; label: string }[]> = {
     { key: "title", label: "Title" },
     { key: "category", label: "Category" },
     { key: "client_name", label: "Client" },
+    { key: "is_published", label: "Published" },
+  ],
+  products: [
+    { key: "title", label: "Title" },
+    { key: "url", label: "Link" },
+    { key: "sort_order", label: "Order" },
     { key: "is_published", label: "Published" },
   ],
   testimonials: [

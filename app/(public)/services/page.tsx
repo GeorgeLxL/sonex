@@ -6,6 +6,7 @@ import { IconByName } from "@/components/icon-map";
 import { TechChips } from "@/components/public/tech-chip";
 import { PageHero } from "@/components/public/page-hero";
 import { ServiceCard, splitFeatured } from "@/components/public/service-card";
+import { ProductsSection } from "@/components/public/products-section";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -135,6 +136,9 @@ export default async function ServicesPage() {
           ))}
         </div>
       </Section>
+
+      {/* Our own products (built & operated by Sonex) */}
+      <ProductsSection />
 
       <CtaBand title="Ready to scope your project?" body="Tell us what you are building — we reply within one business day." button="Get in touch" />
     </>

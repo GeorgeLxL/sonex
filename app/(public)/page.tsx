@@ -10,6 +10,7 @@ import { formatDateHuman } from "@/lib/dates";
 import { TestimonialSlider, type TestimonialData } from "@/components/public/testimonial-slider";
 import { ServiceCard, splitFeatured } from "@/components/public/service-card";
 import { WorkCard, type WorkCardData } from "@/components/public/work-card";
+import { ProductsSection } from "@/components/public/products-section";
 
 export default async function HomePage() {
   const db = await supabaseServer();
@@ -117,8 +118,11 @@ export default async function HomePage() {
         })()}
       </Section>
 
+      {/* Our own products (built & operated by Sonex) */}
+      <ProductsSection tint />
+
       {/* Capabilities — sticky pitch + icon list */}
-      <Section tint>
+      <Section>
         <div className="grid gap-12 lg:grid-cols-2">
           <div className="self-start lg:sticky lg:top-24">
             <h2 className="font-display text-3xl font-medium leading-tight tracking-tight md:text-4xl">

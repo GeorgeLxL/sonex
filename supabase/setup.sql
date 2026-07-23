@@ -243,6 +243,18 @@ create table case_studies (
   is_published boolean not null default true
 );
 
+-- Own products Sonex builds and operates (freemium/subscription), shown
+-- as a distinct "products" section on the public site.
+create table products (
+  id           uuid primary key default gen_random_uuid(),
+  title        text not null,
+  description  text not null default '',
+  image_url    text,
+  url          text not null default '',
+  sort_order   int not null default 0,
+  is_published boolean not null default true
+);
+
 create table testimonials (
   id           uuid primary key default gen_random_uuid(),
   author       text not null,
@@ -876,6 +888,7 @@ alter table site_content              enable row level security;
 alter table services                  enable row level security;
 alter table capabilities              enable row level security;
 alter table case_studies              enable row level security;
+alter table products                  enable row level security;
 alter table testimonials              enable row level security;
 alter table blog_posts                enable row level security;
 alter table faqs                      enable row level security;
@@ -950,6 +963,11 @@ create policy capabilities_write on capabilities for all to authenticated
 create policy case_studies_read on case_studies for select
   using (is_published or has_perm('website','read'));
 create policy case_studies_write on case_studies for all to authenticated
+  using (has_perm('website','write')) with check (has_perm('website','write'));
+
+create policy products_read on products for select
+  using (is_published or has_perm('website','read'));
+create policy products_write on products for all to authenticated
   using (has_perm('website','write')) with check (has_perm('website','write'));
 
 create policy testimonials_read on testimonials for select
@@ -1390,6 +1408,10 @@ insert into blog_posts (slug, title, excerpt, body, cover_url, is_published, app
   ('choosing-boring-technology', 'Why we choose boring technology', 'Innovation tokens are scarce. Spend them on your product, not your stack.', 'Every project gets a limited number of innovation tokens. Spend them on the thing that makes your product different - not on a novel database, a beta framework and an experimental deploy pipeline at the same time.' || E'\n\n' || 'When we scope a project, the stack question takes ten minutes: proven framework, proven database, proven hosting. All the creativity budget goes where it pays - your domain, your users, your edge.' || E'\n\n' || 'Boring technology is not slow technology. It is technology whose failure modes are documented, whose hires are easy, and whose upgrades do not eat quarters.', '/covers/blog-1.svg', true, 'approved'),
   ('erp-mvp-scope', 'Scoping an ERP that actually ships', 'The fastest way to fail an ERP project is to build all of it at once.', 'ERP projects fail by scope, not by code. The systems that succeed start with the workflow that hurts most - usually projects or invoicing - and expand module by module on a live system with real users.' || E'\n\n' || 'Our rule: the first release must replace one painful spreadsheet within eight weeks. Real users on real data expose more truth in a week than requirement workshops do in a month.' || E'\n\n' || 'From there, each module earns its place. HR when hiring picks up. Payroll when headcount justifies it. Reports when there is data worth reporting on.', '/covers/blog-2.svg', true, 'approved'),
   ('realtime-when-it-matters', 'Realtime where it matters, requests everywhere else', 'Not every screen needs a websocket. Most need a fast query.', 'Realtime is a feature, not an architecture. We subscribe to the few surfaces where live updates change behavior - boards, comments, notifications - and use plain queries for everything else.' || E'\n\n' || 'The payoff is real: costs drop, bugs drop, and nobody notices, which is the point. Users experience speed, not the plumbing behind it.' || E'\n\n' || 'If you are debating realtime for a screen, ask one question: will a user act differently within five seconds of this data changing? If not, a fast query wins.', '/covers/blog-3.svg', true, 'approved');
+
+-- ---------------- own products ------------------------------------------
+insert into products (title, description, url, sort_order, is_published) values
+  ('d''Origami', 'Origami, reimagined digitally — explore, design and fold origami models in an interactive platform, free to start with premium plans.', 'https://dorigami.com', 1, true);
 
 -- ---------------- storage buckets ---------------------------------------
 insert into storage.buckets (id, name, public) values

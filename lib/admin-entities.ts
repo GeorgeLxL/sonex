@@ -102,6 +102,20 @@ export const ENTITIES: Record<string, EntityDef> = {
       { name: "is_published", label: "Published", type: "bool" },
     ],
   },
+  products: {
+    table: "products",
+    perm: "website",
+    titleField: "title",
+    orderBy: "sort_order",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "url", label: "Link (opens in a new tab)", type: "text" },
+      { name: "image_url", label: "Image", type: "image" },
+      { name: "description", label: "Description", type: "textarea" },
+      { name: "sort_order", label: "Sort order", type: "number" },
+      { name: "is_published", label: "Published", type: "bool" },
+    ],
+  },
   blog_posts: {
     table: "blog_posts",
     perm: "website",

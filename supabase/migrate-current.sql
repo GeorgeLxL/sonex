@@ -240,3 +240,27 @@ alter table candidates add column if not exists salary_range text;
 update site_content
    set value = (value - 'twitter') || jsonb_build_object('x', coalesce(value ->> 'twitter', ''))
  where key = 'site.social' and value ? 'twitter';
+
+-- ---------------- 15. own products section ----------------------
+create table if not exists products (
+  id           uuid primary key default gen_random_uuid(),
+  title        text not null,
+  description  text not null default '',
+  image_url    text,
+  url          text not null default '',
+  sort_order   int not null default 0,
+  is_published boolean not null default true
+);
+alter table products enable row level security;
+drop policy if exists products_read on products;
+create policy products_read on products for select
+  using (is_published or has_perm('website','read'));
+drop policy if exists products_write on products;
+create policy products_write on products for all to authenticated
+  using (has_perm('website','write')) with check (has_perm('website','write'));
+-- seed d'Origami once (only if the table is still empty)
+insert into products (title, description, url, sort_order, is_published)
+select 'd''Origami',
+       'Origami, reimagined digitally — explore, design and fold origami models in an interactive platform, free to start with premium plans.',
+       'https://dorigami.com', 1, true
+ where not exists (select 1 from products);
