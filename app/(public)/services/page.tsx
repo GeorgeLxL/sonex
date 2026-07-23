@@ -36,6 +36,9 @@ export default async function ServicesPage() {
         bg='services'
       />
 
+      {/* Our own products first — the flagship of what we build */}
+      <ProductsSection tint />
+
       <Section>
         {(() => {
           const { featured, rest } = splitFeatured(services.data ?? []);
@@ -136,9 +139,6 @@ export default async function ServicesPage() {
           ))}
         </div>
       </Section>
-
-      {/* Our own products (built & operated by Sonex) */}
-      <ProductsSection />
 
       <CtaBand title="Ready to scope your project?" body="Tell us what you are building — we reply within one business day." button="Get in touch" />
     </>

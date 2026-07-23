@@ -94,8 +94,11 @@ export default async function HomePage() {
         <SectionButton href="/about" label="View About Us" />
       </Section>
 
+      {/* Our own products (built & operated by Sonex) — above services */}
+      <ProductsSection />
+
       {/* Services — 2 featured cards on top, remaining 4 compact below */}
-      <Section>
+      <Section tint>
         <SectionTitle kicker="Services" title="What we build" action={{ href: "/services", label: "View All Services" }} />
         {(() => {
           const { featured, rest } = splitFeatured(services.data ?? []);
@@ -117,9 +120,6 @@ export default async function HomePage() {
           );
         })()}
       </Section>
-
-      {/* Our own products (built & operated by Sonex) */}
-      <ProductsSection tint />
 
       {/* Capabilities — sticky pitch + icon list */}
       <Section>
