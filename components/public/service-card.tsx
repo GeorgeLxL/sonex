@@ -9,7 +9,6 @@ const SERVICE_IMAGES: Record<string, string> = {
   "saas-development": "/service/service-saas.jpg",
   "ai-automation": "/service/service-ai.jpg",
   "cloud-devops": "/service/service-devops.jpg",
-  "agentic-development": "/service/service-agentic.svg",
 };
 
 export interface ServiceCardData {
@@ -19,27 +18,23 @@ export interface ServiceCardData {
   icon: string;
 }
 
-/** Core-strength services shown as full-width banners at the top of the grid. */
-const SPOTLIGHT_SLUGS = ["agentic-development"];
+/** Services kept out of the card grids. Agentic development is woven into
+ *  every card instead, and has its own sections on /services. */
+const GRID_HIDDEN_SLUGS = ["agentic-development"];
 /** Flagship services shown as large 2×2 cards on top of service grids. */
 const FEATURED_SLUGS = ["erp-development"];
 
-/** Split services into spotlight, featured (in slug-list order) and the rest. */
-export function splitFeatured<T extends { slug: string }>(
-  all: T[],
-): { spotlight: T[]; featured: T[]; rest: T[] } {
-  const pick = (slugs: string[]) =>
-    slugs.map((slug) => all.find((s) => s.slug === slug)).filter((s): s is T => s != null);
-  const special = [...SPOTLIGHT_SLUGS, ...FEATURED_SLUGS];
-  return {
-    spotlight: pick(SPOTLIGHT_SLUGS),
-    featured: pick(FEATURED_SLUGS),
-    rest: all.filter((s) => !special.includes(s.slug)),
-  };
+/** Split services into featured (in FEATURED_SLUGS order) and the rest. */
+export function splitFeatured<T extends { slug: string }>(all: T[]): { featured: T[]; rest: T[] } {
+  const featured = FEATURED_SLUGS.map((slug) => all.find((s) => s.slug === slug)).filter(
+    (s): s is T => s != null,
+  );
+  const rest = all.filter((s) => !FEATURED_SLUGS.includes(s.slug));
+  return { featured, rest };
 }
 
-/** Bento grid of service cards: spotlight banners (full width), then the
- *  featured 2×2 card with compact cards filling the remaining cells.
+/** Bento grid of service cards: the featured 2×2 card with compact cards
+ *  filling the remaining cells (6 services = 3 full rows).
  *  `linkToSections` links each card to its detail block (#slug) on /services. */
 export function ServiceBento({
   services,
@@ -48,41 +43,31 @@ export function ServiceBento({
   services: (ServiceCardData & { id: string })[];
   linkToSections?: boolean;
 }) {
-  const { spotlight, featured, rest } = splitFeatured(services);
+  const { featured, rest } = splitFeatured(services.filter((s) => !GRID_HIDDEN_SLUGS.includes(s.slug)));
   const href = (s: ServiceCardData) => (linkToSections ? `#${s.slug}` : undefined);
   return (
     <div className="grid gap-px border border-accent/15 bg-accent/15 md:grid-cols-3">
-      {spotlight.map((s, i) => (
-        <ServiceCard key={s.id} service={s} index={i} variant="wide" href={href(s)} className="md:col-span-3" />
-      ))}
       {featured.map((s, i) => (
         <ServiceCard
           key={s.id}
           service={s}
-          index={spotlight.length + i}
+          index={i}
           variant="featured"
           href={href(s)}
           className="md:col-span-2 md:row-span-2"
         />
       ))}
       {rest.map((s, i) => (
-        <ServiceCard
-          key={s.id}
-          service={s}
-          index={spotlight.length + featured.length + i}
-          variant="compact"
-          href={href(s)}
-        />
+        <ServiceCard key={s.id} service={s} index={featured.length + i} variant="compact" href={href(s)} />
       ))}
     </div>
   );
 }
 
 /** Luxury service card: artwork behind a dark scrim, hairline icon box,
- *  serif title. Renders as an anchor when `href` is given.
- *  `variant`: "wide" = full-width spotlight banner; "featured" = the large
- *  bento cell with badge; "compact" = 1×1 bento cell; default = classic card
- *  (detail grids). */
+ *  serif title and summary. Renders as an anchor when `href` is given.
+ *  `variant`: "featured" = the large bento cell with badge; "compact" = 1×1
+ *  bento cell; default = classic card (detail grids). */
 export function ServiceCard({
   service: s,
   index,
@@ -93,14 +78,13 @@ export function ServiceCard({
   service: ServiceCardData;
   index: number;
   href?: string;
-  variant?: "wide" | "featured" | "compact";
+  variant?: "featured" | "compact";
   /** Extra classes on the root wrapper — e.g. grid spans in bento layouts. */
   className?: string;
 }) {
   const img = SERVICE_IMAGES[s.slug];
   const featured = variant === "featured";
   const compact = variant === "compact";
-  const wide = variant === "wide";
 
   const inner = (
     <>
@@ -109,46 +93,34 @@ export function ServiceCard({
           src={img}
           alt=""
           fill
-          unoptimized={img.endsWith(".svg")}
-          sizes={wide ? "100vw" : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover transition-transform duration-700 group-hover:scale-105"
         />
       )}
-      <div
-        className={`absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/30 ${
-          wide ? "md:bg-gradient-to-r md:from-black/90 md:via-black/70 md:to-black/20" : ""
-        }`}
-      />
-      {(featured || wide) && (
+      <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/70 to-black/30" />
+      {featured && (
         <span className="absolute right-4 top-4 bg-accent px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.15em] text-accent-ink">
-          {wide ? "Core strength" : "Featured"}
+          Featured
         </span>
       )}
-      {/* Bento grid: 1×1 cells are 16:9; the featured card spans 2×2 from md
-          up and stretches to the rows, which keeps roughly the same ratio.
-          The wide spotlight banner spans all 3 columns at a fixed min height. */}
+      {/* Cells grow with their text (no fixed 16:9) so the longer summaries
+          always fit; grid rows keep neighbours equal, the featured card spans 2×2. */}
       <div
         className={`relative flex h-full flex-col p-5 ${
-          wide
-            ? "aspect-video md:aspect-auto md:min-h-[280px] md:p-8"
-            : featured
-            ? "aspect-video md:aspect-auto md:p-7"
-            : compact
-              ? "aspect-video"
-              : "min-h-[200px]"
+          featured ? "min-h-[320px] md:p-7" : compact ? "min-h-[250px]" : "min-h-[200px]"
         }`}
       >
         <span className="inline-flex h-11 w-11 items-center justify-center border border-accent/40 bg-black/30 text-accent">
-          <IconByName name={s.icon} size={featured || wide ? 20 : 18} />
+          <IconByName name={s.icon} size={featured ? 20 : 18} />
         </span>
         <h3
           className={`mt-auto pt-6 font-display font-medium text-white ${
-            wide ? "text-xl md:text-3xl" : featured ? "text-xl md:text-2xl" : compact ? "text-xl" : "text-lg"
+            featured ? "text-xl md:text-2xl" : compact ? "text-xl" : "text-lg"
           }`}
         >
           {s.title}
         </h3>
-        <p className={`mt-2 text-sm font-light leading-relaxed text-white/70 ${wide ? "max-w-xl md:text-base" : ""}`}>
+        <p className={`mt-2 text-sm font-light leading-relaxed text-white/75 ${featured ? "max-w-xl md:text-base" : ""}`}>
           {s.summary}
         </p>
       </div>

@@ -25,7 +25,7 @@ export default async function HomePage() {
       "home.cta2",
       "home.cta3",
     ]),
-    // 7 = agentic spotlight + ERP featured + 5 compact: fills the bento grid.
+    // 7 rows: the grid hides agentic-development, leaving ERP + 5 compact.
     db.from("services").select("*").eq("is_published", true).order("sort_order").limit(7),
     db.from("capabilities").select("*").eq("is_published", true).order("sort_order"),
     db
@@ -98,7 +98,7 @@ export default async function HomePage() {
       {/* Our own products (built & operated by Sonex) — above services */}
       <ProductsSection />
 
-      {/* Services — agentic spotlight banner, featured card, compact cards */}
+      {/* Services — featured ERP card, compact cards */}
       <Section tint>
         <SectionTitle
           kicker="Services"
