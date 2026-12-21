@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -8,6 +7,16 @@ import { Section, SectionTitle, CtaBand } from "@/components/public/sections";
 import { IconByName } from "@/components/icon-map";
 import { PageHero } from "@/components/public/page-hero";
 import { initials } from "@/lib/utils";
+import { CompanySlider, type CompanySlide } from "@/components/public/company-slider";
+
+/** Company photo slider (1919×820). Slides 2-4 are placeholders: drop the
+ *  real photos into public/about/ and update src + alt here. */
+const COMPANY_SLIDES: CompanySlide[] = [
+  { src: "/company.jpg", alt: "The Sonex-Digital leadership team in the boardroom" },
+  { src: "/about/company-2.svg", alt: "Placeholder for a Sonex-Digital office photo" },
+  { src: "/about/company-3.svg", alt: "Placeholder for a photo of the team at work" },
+  { src: "/about/company-4.svg", alt: "Placeholder for a Sonex-Digital event photo" },
+];
 
 export const metadata: Metadata = {
   title: "About",
@@ -56,14 +65,7 @@ export default async function AboutPage() {
       </Section>
 
       <section className="relative">
-        <Image
-          src="/company.jpg"
-          alt="The Sonex-Digital leadership team in the boardroom"
-          width={1672}
-          height={713}
-          sizes="100vw"
-          className="w-full object-cover"
-        />
+        <CompanySlider slides={COMPANY_SLIDES} />
         {/* Overlays the photo on md+; flows under it on phones. */}
         <div className="flex flex-col justify-end md:absolute md:inset-0 md:z-10">
           <div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-10">

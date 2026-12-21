@@ -1308,6 +1308,13 @@ insert into site_content (key, value) values
 
 -- ---------------- services --------------------------------------
 insert into services (slug, title, summary, description, icon, offerings, tech_intro, technologies, sort_order) values
+  ('agentic-development', 'Agentic Development', 'AI agents that plan, use your tools and get real work done.',
+   'We design, build and run AI agents that carry out multi-step work across your systems - reading documents, calling APIs, updating records and handing off to people when judgment is needed. Every agent ships with scoped permissions, human approval for high-stakes actions, evaluation suites and production monitoring. We also build our own software with AI coding agents under senior engineering review, so you reach production faster without lowering the bar.',
+   'network',
+   '{Autonomous Workflow Agents,Multi-agent Systems,Tool and API Integration (MCP),Human-in-the-loop Controls,Agent Evaluation and Monitoring,AI-assisted Engineering}',
+   'Agents built to be trusted in production - grounded, scoped, evaluated and observable:',
+   '{Anthropic,OpenAI,MCP,LangGraph,Python,TypeScript,PostgreSQL}', 0),
+
   ('web-development', 'Web Development', 'Conversion-focused websites and web platforms that load fast and never fall over.',
    'From marketing sites to enterprise platforms, we build secure, scalable web applications using modern frameworks and agile delivery. Seamless front-end and back-end integration, high performance and intuitive UI - every project is designed to be future-ready and aligned with your growth goals.',
    'globe',

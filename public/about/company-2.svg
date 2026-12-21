@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1919 820" width="1919" height="820">
+  <defs>
+    <radialGradient id="g" cx="78%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#1d4ed8" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#0b1226" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+  </defs>
+  <rect width="1919" height="820" fill="#0b1226"/>
+  <rect width="1919" height="820" fill="url(#g)"/>
+  <rect width="1919" height="820" fill="url(#p)"/>
+  <g transform="translate(1500 210)" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="3">
+    <rect x="-70" y="-50" width="140" height="100" rx="6"/>
+    <circle cx="-30" cy="-15" r="12"/>
+    <path d="M-70 40L-20 0L10 25L35 5L70 35"/>
+  </g>
+  <text x="1500" y="320" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="22" letter-spacing="5" fill="#ffffff" fill-opacity="0.55">PHOTO PLACEHOLDER 2</text>
+  <text x="1500" y="356" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20" fill="#ffffff" fill-opacity="0.35">Office · replace public/about/company-2</text>
+</svg>

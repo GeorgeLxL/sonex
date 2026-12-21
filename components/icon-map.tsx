@@ -15,6 +15,7 @@ import {
   Code,
   Zap,
   Rocket,
+  Network,
   type LucideIcon,
 } from "lucide-react";
 
@@ -36,6 +37,7 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   code: Code,
   zap: Zap,
   rocket: Rocket,
+  network: Network,
 };
 
 export const ICON_NAMES = Object.keys(ICON_MAP);

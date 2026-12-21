@@ -5,13 +5,14 @@ import { Section, SectionTitle, CtaBand } from "@/components/public/sections";
 import { IconByName } from "@/components/icon-map";
 import { TechChips } from "@/components/public/tech-chip";
 import { PageHero } from "@/components/public/page-hero";
-import { ServiceCard, splitFeatured } from "@/components/public/service-card";
+import { ServiceBento } from "@/components/public/service-card";
 import { ProductsSection } from "@/components/public/products-section";
+import { AgenticShowcase } from "@/components/public/agentic-showcase";
 
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Web, mobile, ERP, SaaS, AI and cloud — We work in different ways depending on the challenge, but the goal is always the same: software that people actually use and businesses can rely on.",
+    "Agentic AI development, web, mobile, ERP, SaaS and cloud — We work in different ways depending on the challenge, but the goal is always the same: software that people actually use and businesses can rely on.",
 };
 
 interface ProcessStep {
@@ -40,37 +41,16 @@ export default async function ServicesPage() {
       <ProductsSection tint />
 
       <Section>
-        {(() => {
-          const { featured, rest } = splitFeatured(services.data ?? []);
-          return (
-            <div className="grid gap-px border border-accent/15 bg-accent/15 md:grid-cols-3">
-              {featured.map((s, i) => (
-                <ServiceCard
-                  key={s.id}
-                  service={s}
-                  index={i}
-                  variant="featured"
-                  href={`#${s.slug}`}
-                  className="md:col-span-2 md:row-span-2"
-                />
-              ))}
-              {rest.map((s, i) => (
-                <ServiceCard
-                  key={s.id}
-                  service={s}
-                  index={i + featured.length}
-                  variant="compact"
-                  href={`#${s.slug}`}
-                />
-              ))}
-            </div>
-          );
-        })()}
+        <ServiceBento services={services.data ?? []} linkToSections />
       </Section>
+
+      {/* Agentic development — our core strength, spelled out */}
+      <AgenticShowcase />
 
       {/* Detailed sections — one rich block per service */}
       {(services.data ?? []).map((s, i) => (
-        <Section key={s.id} tint={i % 2 === 0} id={s.slug}>
+        // Odd rows tinted: the agentic showcase above is the tinted band.
+        <Section key={s.id} tint={i % 2 === 1} id={s.slug}>
           <div className="scroll-mt-24">
             <div className="flex items-center gap-4">
               <span className="inline-flex h-14 w-14 items-center justify-center border border-accent/30 text-accent">

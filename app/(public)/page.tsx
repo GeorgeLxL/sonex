@@ -8,7 +8,7 @@ import { PageHero } from "@/components/public/page-hero";
 import { IconByName } from "@/components/icon-map";
 import { formatDateHuman } from "@/lib/dates";
 import { TestimonialSlider, type TestimonialData } from "@/components/public/testimonial-slider";
-import { ServiceCard, splitFeatured } from "@/components/public/service-card";
+import { ServiceBento } from "@/components/public/service-card";
 import { WorkCard, type WorkCardData } from "@/components/public/work-card";
 import { ProductsSection } from "@/components/public/products-section";
 
@@ -97,28 +97,10 @@ export default async function HomePage() {
       {/* Our own products (built & operated by Sonex) — above services */}
       <ProductsSection />
 
-      {/* Services — 2 featured cards on top, remaining 4 compact below */}
+      {/* Services — agentic spotlight banner, featured card, compact cards */}
       <Section tint>
         <SectionTitle kicker="Services" title="What we build" action={{ href: "/services", label: "View All Services" }} />
-        {(() => {
-          const { featured, rest } = splitFeatured(services.data ?? []);
-          return (
-            <div className="grid gap-px border border-accent/15 bg-accent/15 md:grid-cols-3">
-              {featured.map((s, i) => (
-                <ServiceCard
-                  key={s.id}
-                  service={s}
-                  index={i}
-                  variant="featured"
-                  className="md:col-span-2 md:row-span-2"
-                />
-              ))}
-              {rest.map((s, i) => (
-                <ServiceCard key={s.id} service={s} index={i + featured.length} variant="compact" />
-              ))}
-            </div>
-          );
-        })()}
+        <ServiceBento services={services.data ?? []} />
       </Section>
 
       {/* Capabilities — sticky pitch + icon list */}

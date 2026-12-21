@@ -264,3 +264,15 @@ select 'd''Origami',
        'Origami, reimagined digitally — explore, design and fold origami models in an interactive platform, free to start with premium plans.',
        'https://dorigami.com', 1, true
  where not exists (select 1 from products);
+
+-- ---------------- 16. agentic development service ---------------
+-- Listed first (sort_order 0); skipped if the slug already exists.
+insert into services (slug, title, summary, description, icon, offerings, tech_intro, technologies, sort_order)
+values
+  ('agentic-development', 'Agentic Development', 'AI agents that plan, use your tools and get real work done.',
+   'We design, build and run AI agents that carry out multi-step work across your systems - reading documents, calling APIs, updating records and handing off to people when judgment is needed. Every agent ships with scoped permissions, human approval for high-stakes actions, evaluation suites and production monitoring. We also build our own software with AI coding agents under senior engineering review, so you reach production faster without lowering the bar.',
+   'network',
+   '{Autonomous Workflow Agents,Multi-agent Systems,Tool and API Integration (MCP),Human-in-the-loop Controls,Agent Evaluation and Monitoring,AI-assisted Engineering}',
+   'Agents built to be trusted in production - grounded, scoped, evaluated and observable:',
+   '{Anthropic,OpenAI,MCP,LangGraph,Python,TypeScript,PostgreSQL}', 0)
+on conflict (slug) do nothing;
