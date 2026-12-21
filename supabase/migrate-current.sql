@@ -276,3 +276,70 @@ values
    'Agents built to be trusted in production - grounded, scoped, evaluated and observable:',
    '{Anthropic,OpenAI,MCP,LangGraph,Python,TypeScript,PostgreSQL}', 0)
 on conflict (slug) do nothing;
+
+-- ---------------- 17. agentic angle across all services --------
+-- Additive: keeps each service's own description, offerings and
+-- tech list, appends an agentic paragraph and items. Safe to re-run
+-- (nothing is appended twice). Run after section 16.
+update services set description = E'Most conversations about AI still start with a chatbot. Someone asks a question, the AI answers, and that is where it ends.\n\nAgentic systems go one step further. They don''t just answer. They act. An agent can read a document, decide what needs to happen, call the right system, update a record and report back, often across several tools in a single task.\n\nThat is a big change, and it is also where most of the risk lives. An agent that can act can also act wrongly. So when we build agents, we spend as much time on the boundaries as on the intelligence: what the agent is allowed to touch, when it has to ask a person first, and how we can see exactly what it did and why.\n\nWe usually start small. One workflow that takes real time today, with a clear definition of what a good result looks like. We build the agent, test it against real cases, and only then give it more responsibility.\n\nWe also use agents in our own work. Our engineers build with AI coding agents every day, under senior review, which lets us deliver faster without lowering the bar on quality.\n\nThe goal is not to replace people. It is to take the repetitive, multi-step work off their plate, so they can spend their time on the parts that actually need judgment.'
+where slug = 'agentic-development';
+
+-- web-development
+update services set
+  summary = 'Fast, reliable web platforms with AI agents built in where they save real work.',
+  tech_intro = 'A versatile, battle-tested stack for responsive, secure and high-performance web applications, ready for agentic features from day one:',
+  offerings = offerings || array(select x from unnest(array['In-product AI Agents']) x where x <> all(offerings)),
+  technologies = technologies || array(select x from unnest(array['Anthropic', 'OpenAI']) x where x <> all(technologies))
+where slug = 'web-development';
+update services set description = description || E'\n\nMore and more, part of that system is an AI agent. An assistant that answers customers on the site, fills in a form for them, finds the right information or takes an action through the same APIs the rest of the platform uses. We build those agents into the product the same way we build everything else: carefully scoped, tested, and easy to switch off if they don''t help. We also use AI coding agents in our own work, under senior review, which lets us move faster without lowering the bar.'
+where slug = 'web-development' and position('More and more, part of that system is an AI agent' in description) = 0;
+
+-- mobile-apps
+update services set
+  summary = 'Native-quality iOS and Android apps with assistants that get things done.',
+  tech_intro = 'One senior team for both stores - native quality and agent-ready backends from a shared codebase:',
+  offerings = offerings || array(select x from unnest(array['In-app AI Assistants']) x where x <> all(offerings)),
+  technologies = technologies || array(select x from unnest(array['Anthropic', 'OpenAI']) x where x <> all(technologies))
+where slug = 'mobile-apps';
+update services set description = description || E'\n\nThis is also where AI agents start to make a real difference. Instead of tapping through five screens, a user can simply say what they need, and an assistant inside the app books it, orders it or reports it through your backend. Done well, it doesn''t feel like a new feature. It feels like the app finally understands what the user came for.'
+where slug = 'mobile-apps' and position('This is also where AI agents start to make a real difference' in description) = 0;
+
+-- erp-development
+update services set
+  summary = 'Back-office systems with AI agents that take the routine work off your team.',
+  tech_intro = 'Back-office systems live or die on data integrity and access control, agents included. Our ERP stack is built for both:',
+  offerings = offerings || array(select x from unnest(array['Back-office AI Agents']) x where x <> all(offerings)),
+  technologies = technologies || array(select x from unnest(array['Anthropic', 'LangGraph']) x where x <> all(technologies))
+where slug = 'erp-development';
+update services set description = description || E'\n\nThis is also where AI agents fit naturally. A lot of back-office work is routine: matching invoices, drafting purchase orders, answering the same staff questions, checking data for mistakes. We build agents that take on that work inside the ERP, with clear limits on what they can touch and a person approving anything that matters. The system stays familiar for the team. There is just less repetitive work in it.'
+where slug = 'erp-development' and position('This is also where AI agents fit naturally' in description) = 0;
+
+-- saas-development
+update services set
+  summary = 'Production SaaS with AI agents built into the product your customers use.',
+  tech_intro = 'From prototype to production SaaS - tenancy, billing, agents and everything that decides whether it scales:',
+  offerings = offerings || array(select x from unnest(array['AI Copilots and Agents', 'MCP Servers for Your API']) x where x <> all(offerings)),
+  technologies = technologies || array(select x from unnest(array['Anthropic', 'MCP']) x where x <> all(technologies))
+where slug = 'saas-development';
+update services set description = description || E'\n\nToday, that growth also includes AI. Customers increasingly expect a product to do part of the work for them, not just give them screens to do it themselves. We build agentic features into SaaS products: copilots that help users get set up, agents that automate tasks inside the product, and MCP servers that let other AI tools work with your platform. They sit on the same solid foundation as everything else, so they grow with the product instead of being bolted on.'
+where slug = 'saas-development' and position('Today, that growth also includes AI' in description) = 0;
+
+-- ai-automation
+update services set
+  summary = 'LLM features, agents and workflow automation with measurable ROI.',
+  tech_intro = 'AI features and agents grounded in company data with evaluation, not vibes. Our AI engineering stack:',
+  offerings = array_replace(offerings, 'Internal Agents', 'Agentic Workflows') || array(select x from unnest(array['Evaluation and Monitoring']) x where x <> all(array_replace(offerings, 'Internal Agents', 'Agentic Workflows'))),
+  technologies = technologies || array(select x from unnest(array['Anthropic', 'MCP']) x where x <> all(technologies))
+where slug = 'ai-automation';
+update services set description = description || E'\n\nMore and more of this work is now done by AI agents: systems that can read, decide and act across several tools, not just answer a question. Agentic development is one of our core strengths, and we use it carefully. Every agent we build has clear limits on what it can do, a person in the loop for decisions that matter, and testing and monitoring so you can see exactly how well it works.'
+where slug = 'ai-automation' and position('More and more of this work is now done by AI agents: systems that can read, decide and act across several tools, not just answer a question' in description) = 0;
+
+-- cloud-devops
+update services set
+  summary = 'Infrastructure that deploys itself, pages no one and runs your agents safely.',
+  tech_intro = 'Infrastructure that deploys itself and pages no one - for apps and agents alike:',
+  offerings = offerings || array(select x from unnest(array['Agent Hosting and Sandboxing']) x where x <> all(offerings)),
+  technologies = technologies
+where slug = 'cloud-devops';
+update services set description = description || E'\n\nThe same applies to AI agents. When agents start taking real actions, the infrastructure behind them matters as much as the model. We run agent workloads with sandboxed tool access, secrets kept out of prompts, tracing for every step and spending limits on model usage, so agents stay as predictable as the rest of the system.'
+where slug = 'cloud-devops' and position('The same applies to AI agents' in description) = 0;

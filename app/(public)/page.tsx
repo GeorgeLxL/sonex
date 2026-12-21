@@ -25,7 +25,8 @@ export default async function HomePage() {
       "home.cta2",
       "home.cta3",
     ]),
-    db.from("services").select("*").eq("is_published", true).order("sort_order").limit(6),
+    // 7 = agentic spotlight + ERP featured + 5 compact: fills the bento grid.
+    db.from("services").select("*").eq("is_published", true).order("sort_order").limit(7),
     db.from("capabilities").select("*").eq("is_published", true).order("sort_order"),
     db
       .from("case_studies")
@@ -99,7 +100,12 @@ export default async function HomePage() {
 
       {/* Services — agentic spotlight banner, featured card, compact cards */}
       <Section tint>
-        <SectionTitle kicker="Services" title="What we build" action={{ href: "/services", label: "View All Services" }} />
+        <SectionTitle
+          kicker="Services"
+          title="What we build"
+          sub="Agentic development is our core strength, and it runs through everything we build: AI agents inside web and mobile apps, ERP back offices and SaaS products, on cloud infrastructure made to run them safely."
+          action={{ href: "/services", label: "View All Services" }}
+        />
         <ServiceBento services={services.data ?? []} />
       </Section>
 

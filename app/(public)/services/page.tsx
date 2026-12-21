@@ -12,7 +12,7 @@ import { AgenticShowcase } from "@/components/public/agentic-showcase";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Agentic AI development, web, mobile, ERP, SaaS and cloud — We work in different ways depending on the challenge, but the goal is always the same: software that people actually use and businesses can rely on.",
+    "Agentic development is our core strength: AI agents built into web, mobile, ERP and SaaS products, on cloud infrastructure made to run them safely.",
 };
 
 interface ProcessStep {
@@ -33,7 +33,7 @@ export default async function ServicesPage() {
     <>
       <PageHero
         title="Services"
-        sub="We work in different ways depending on the challenge, but the goal is always the same: software that people actually use and businesses can rely on."
+        sub="Agentic development is our core strength. We build AI agents into web, mobile, ERP and SaaS products, with one goal: software that people actually use and businesses can rely on."
         bg='services'
       />
 
