@@ -9,13 +9,13 @@ import { PageHero } from "@/components/public/page-hero";
 import { initials } from "@/lib/utils";
 import { CompanySlider, type CompanySlide } from "@/components/public/company-slider";
 
-/** Company photo slider (1919×820). Slides 2-4 are placeholders: drop the
- *  real photos into public/about/ and update src + alt here. */
+/** Company photo slider: public/about/about1–4.jpg, 1919×820 each.
+ *  Swap a photo by replacing its file; keep the alt text in step. */
 const COMPANY_SLIDES: CompanySlide[] = [
-  { src: "/company.jpg", alt: "The Sonex-Digital leadership team in the boardroom" },
-  { src: "/about/company-2.svg", alt: "Placeholder for a Sonex-Digital office photo" },
-  { src: "/about/company-3.svg", alt: "Placeholder for a photo of the team at work" },
-  { src: "/about/company-4.svg", alt: "Placeholder for a Sonex-Digital event photo" },
+  { src: "/about/about1.jpg", alt: "The Sonex-Digital leadership team in the boardroom" },
+  { src: "/about/about2.jpg", alt: "The Sonex-Digital office" },
+  { src: "/about/about3.jpg", alt: "Sonex-Digital engineers working on an AI agent workflow" },
+  { src: "/about/about4.jpg", alt: "A Sonex-Digital team member presenting at a tech event" },
 ];
 
 export const metadata: Metadata = {
