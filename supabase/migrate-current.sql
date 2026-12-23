@@ -8,7 +8,7 @@
 -- ---------------- 1. per-user work schedules --------------------
 alter table profiles add column if not exists work_start time not null default '09:00';
 alter table profiles add column if not exists work_end   time not null default '18:00';
--- About page team slider flag (section 19); added here because the guard in 3 reads it.
+-- About page team list flag (section 19); added here because the guard in 3 reads it.
 alter table profiles add column if not exists show_card  boolean not null default false;
 
 -- ---------------- 2. early-leave requests -----------------------
@@ -393,8 +393,8 @@ update services set
   technologies = '{AWS,Microsoft Azure,Google Cloud,Docker,Kubernetes,Terraform,Helm,GitHub Actions,GitLab,Prometheus,Grafana,Cloudflare,Vercel,Linux,Nginx}'
 where slug = 'cloud-devops';
 
--- ---------------- 19. team card slider on the About page --------
--- Public About-page team slider: active members whose "Show card" box is
+-- ---------------- 19. team card list on the About page ----------
+-- Public About-page team list: active members whose "Show card" box is
 -- ticked in /admin/staff. Anon-safe: exposes only the card's own fields.
 create or replace function public_team_cards()
 returns table (role_name text, role_display text, full_name text, avatar_url text, bio text)

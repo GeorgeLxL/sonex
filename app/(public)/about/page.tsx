@@ -4,7 +4,7 @@ import { getContent, text, list } from "@/lib/content";
 import { Section, SectionTitle, CtaBand } from "@/components/public/sections";
 import { IconByName } from "@/components/icon-map";
 import { PageHero } from "@/components/public/page-hero";
-import { TeamSlider, type TeamCard } from "@/components/public/team-slider";
+import { TeamList, type TeamCard } from "@/components/public/team-list";
 
 export const metadata: Metadata = {
   title: "About",
@@ -28,6 +28,7 @@ export default async function AboutPage() {
     ceo: "Chief Executive Officer",
     cto: "Chief Technology Officer",
     coo: "Chief Operating Officer",
+    cpo: "Chief Product Officer",
   };
   const team: TeamCard[] = (
     (teamCards.data ?? []) as {
@@ -68,7 +69,7 @@ export default async function AboutPage() {
             title={text(content, "about.team", "title", "The people behind the product")}
             sub={text(content, "about.team", "body", "Meet the people who design, build and run your software.")}
           />
-          <TeamSlider members={team} />
+          <TeamList members={team} />
         </Section>
       )}
 

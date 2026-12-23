@@ -99,7 +99,7 @@ export function StaffManager({
 
       <p className="mb-3 text-xs text-muted">
         Staff create their own accounts at /register — new accounts appear above for approval.
-        Tick &ldquo;Show card&rdquo; to put an active member in the team slider on the About page
+        Tick &ldquo;Show card&rdquo; to put an active member in the team list on the About page
         (photo, name, role and bio come from their profile).
       </p>
 

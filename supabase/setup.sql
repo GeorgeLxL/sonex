@@ -85,7 +85,7 @@ create table profiles (
   work_start    time not null default '09:00',  -- local working hours
   work_end      time not null default '18:00',  -- (window may cross midnight)
   is_active     boolean not null default true,
-  show_card     boolean not null default false,    -- card on the About page team slider
+  show_card     boolean not null default false,    -- card on the About page team list
   joined_at     date,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
@@ -173,7 +173,7 @@ create table site_content (
 create trigger trg_site_content_updated before update on site_content
   for each row execute function set_updated_at();
 
--- Public About-page team slider: active members whose "Show card" box is
+-- Public About-page team list: active members whose "Show card" box is
 -- ticked in /admin/staff. Anon-safe: exposes only the card's own fields.
 create or replace function public_team_cards()
 returns table (role_name text, role_display text, full_name text, avatar_url text, bio text)
