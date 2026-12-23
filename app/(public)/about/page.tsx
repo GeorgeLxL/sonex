@@ -1,22 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getContent, text, list } from "@/lib/content";
 import { Section, SectionTitle, CtaBand } from "@/components/public/sections";
 import { IconByName } from "@/components/icon-map";
 import { PageHero } from "@/components/public/page-hero";
-import { initials } from "@/lib/utils";
-import { CompanySlider, type CompanySlide } from "@/components/public/company-slider";
-
-/** Company photo slider: public/about/about1–4.jpg, 1919×820 each.
- *  Swap a photo by replacing its file; keep the alt text in step. */
-const COMPANY_SLIDES: CompanySlide[] = [
-  { src: "/about/about1.jpg", alt: "The Sonex-Digital leadership team in the boardroom" },
-  { src: "/about/about2.jpg", alt: "The Sonex-Digital office" },
-  { src: "/about/about3.jpg", alt: "Sonex-Digital engineers working on an AI agent workflow" },
-  { src: "/about/about4.jpg", alt: "A Sonex-Digital team member presenting at a tech event" },
-];
+import { TeamSlider, type TeamCard } from "@/components/public/team-slider";
 
 export const metadata: Metadata = {
   title: "About",
@@ -28,10 +16,10 @@ interface StatItem { label: string; value: string }
 
 export default async function AboutPage() {
   const db = await supabaseServer();
-  const [content, leadership] = await Promise.all([
+  const [content, teamCards] = await Promise.all([
     getContent(["about.story", "about.mission", "about.values", "about.stats", "about.team"]),
-    // Anon-safe leadership cards; the COO toggles CEO/CTO visibility in the CMS.
-    db.rpc("public_leadership"),
+    // Members with "Show card" ticked in /admin/staff.
+    db.rpc("public_team_cards"),
   ]);
 
   const values = list<ValueItem>(content, "about.values", "values");
@@ -39,13 +27,22 @@ export default async function AboutPage() {
   const ROLE_LABEL: Record<string, string> = {
     ceo: "Chief Executive Officer",
     cto: "Chief Technology Officer",
+    coo: "Chief Operating Officer",
   };
-  const leaders = (leadership.data ?? []) as {
-    role_name: string;
-    full_name: string;
-    avatar_url: string | null;
-    bio: string;
-  }[];
+  const team: TeamCard[] = (
+    (teamCards.data ?? []) as {
+      role_name: string;
+      role_display: string;
+      full_name: string;
+      avatar_url: string | null;
+      bio: string;
+    }[]
+  ).map((m) => ({
+    name: m.full_name,
+    role: ROLE_LABEL[m.role_name] ?? m.role_display,
+    avatarUrl: m.avatar_url,
+    bio: m.bio,
+  }));
 
   return (
     <>
@@ -64,37 +61,16 @@ export default async function AboutPage() {
         </div>
       </Section>
 
-      <section className="relative">
-        <CompanySlider slides={COMPANY_SLIDES} />
-        {/* Overlays the photo on md+; flows under it on phones. */}
-        <div className="flex flex-col justify-end md:absolute md:inset-0 md:z-10">
-          <div className="mx-auto w-full max-w-6xl px-4 py-8 md:py-10">
-            <div className="max-w-2xl border border-accent/30 bg-black/85 p-6 text-white backdrop-blur-sm md:p-8">
-              <div className="mb-4 flex items-center gap-3 font-mono text-[0.68rem] uppercase tracking-[0.25em] text-accent">
-                <span aria-hidden className="h-px w-6 bg-accent" />
-                {text(content, "about.team", "kicker", "Our team")}
-              </div>
-              <h2 className="font-display text-2xl font-medium tracking-tight md:text-3xl">
-                {text(content, "about.team", "title", "The people behind the product")}
-              </h2>
-              <p className="mt-3 font-light leading-relaxed text-white/70">
-                {text(content, "about.team", "body", "Our leadership team combines deep technical expertise with a hands-on drive to build world-class software.")}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                <p className="font-display text-sm italic text-white/80">
-                  {text(content, "about.team", "tagline", "Five leaders, one table — decisions made together.")}
-                </p>
-                <Link
-                  href="#leadership"
-                  className="inline-flex items-center gap-2 bg-accent px-6 py-3 text-xs font-medium uppercase tracking-[0.06em] text-accent-ink transition-colors hover:bg-accent/85"
-                >
-                  {text(content, "about.team", "button", "Meet the leadership")} <ArrowRight size={14} />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      {team.length > 0 && (
+        <Section>
+          <SectionTitle
+            kicker={text(content, "about.team", "kicker", "Our team")}
+            title={text(content, "about.team", "title", "The people behind the product")}
+            sub={text(content, "about.team", "body", "Meet the people who design, build and run your software.")}
+          />
+          <TeamSlider members={team} />
+        </Section>
+      )}
 
       <Section>
         <SectionTitle kicker="Values" title="What we stand for" />
@@ -110,42 +86,6 @@ export default async function AboutPage() {
           ))}
         </div>
       </Section>
-
-      {leaders.length > 0 && (
-        <Section tint id="leadership">
-          <SectionTitle kicker="Leadership" title="Leadership team" />
-          <div className="grid gap-px border border-accent/15 bg-accent/15">
-            {leaders.map((p) => (
-              <div
-                key={p.role_name}
-                className="flex flex-col gap-6 bg-bg p-7 transition-colors hover:bg-surface-2 sm:flex-row sm:gap-8 sm:p-8"
-              >
-                {p.avatar_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={p.avatar_url}
-                    alt={p.full_name}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-56 w-44 shrink-0 border border-accent/30 object-cover object-top"
-                  />
-                ) : (
-                  <div className="flex h-56 w-44 shrink-0 items-center justify-center border border-accent/30 font-mono text-2xl text-accent">
-                    {initials(p.full_name)}
-                  </div>
-                )}
-                <div className="sm:pt-1">
-                  <div className="font-display text-2xl font-medium">{p.full_name}</div>
-                  <div className="mt-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-accent">
-                    {ROLE_LABEL[p.role_name] ?? p.role_name.toUpperCase()}
-                  </div>
-                  {p.bio && <p className="mt-4 whitespace-pre-wrap text-sm font-light leading-relaxed text-muted">{p.bio}</p>}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Section>
-      )}
 
       <Section>
         <SectionTitle kicker="Numbers" title="Company stats" />

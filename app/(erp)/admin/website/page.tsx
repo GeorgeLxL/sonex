@@ -5,7 +5,6 @@ import { ENTITIES } from "@/lib/admin-entities";
 import { CrudPanel, type Row } from "@/components/admin/crud-panel";
 import { TabNav } from "@/components/admin/tab-nav";
 import { SiteContentEditor } from "@/components/admin/site-content-editor";
-import { LeadershipToggles } from "@/components/admin/leadership-toggles";
 import { BlogReview, type PendingPost } from "@/components/admin/blog-review";
 import { PageTitle } from "@/components/ui";
 
@@ -92,7 +91,6 @@ export default async function WebsiteCmsPage({
 
   const pageKeys = PAGE_KEYS[tab];
   let contentEditor: React.ReactNode = null;
-  let leadershipToggles: React.ReactNode = null;
 
   if (pageKeys) {
     const { data } = await db
@@ -101,20 +99,6 @@ export default async function WebsiteCmsPage({
       .in("key", pageKeys)
       .order("key");
     contentEditor = <SiteContentEditor items={data ?? []} />;
-
-    if (tab === "about" && canWrite) {
-      const { data: leadership } = await db
-        .from("site_content")
-        .select("value")
-        .eq("key", "about.leadership")
-        .maybeSingle();
-      const value = (leadership?.value as { show_ceo?: boolean; show_cto?: boolean }) ?? {};
-      leadershipToggles = (
-        <LeadershipToggles
-          value={{ show_ceo: value.show_ceo ?? true, show_cto: value.show_cto ?? true }}
-        />
-      );
-    }
   }
 
   // Blog tab: super-admin review queue for staff posts.
@@ -163,7 +147,6 @@ export default async function WebsiteCmsPage({
     <div>
       <PageTitle title="Website CMS" sub="Everything on the public site is managed here." />
       <TabNav base="/admin/website" tabs={TABS} active={tab} />
-      {leadershipToggles}
       {reviewQueue}
       {contentEditor}
       {entityPanel && pageKeys && <div className="mt-6">{entityPanel}</div>}

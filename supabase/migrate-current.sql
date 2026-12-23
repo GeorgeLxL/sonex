@@ -8,6 +8,8 @@
 -- ---------------- 1. per-user work schedules --------------------
 alter table profiles add column if not exists work_start time not null default '09:00';
 alter table profiles add column if not exists work_end   time not null default '18:00';
+-- About page team slider flag (section 19); added here because the guard in 3 reads it.
+alter table profiles add column if not exists show_card  boolean not null default false;
 
 -- ---------------- 2. early-leave requests -----------------------
 alter table leave_requests drop constraint if exists leave_requests_type_check;
@@ -25,6 +27,7 @@ begin
      or new.is_active is distinct from old.is_active
      or new.email is distinct from old.email
      or new.department_id is distinct from old.department_id
+     or new.show_card is distinct from old.show_card
      or new.joined_at is distinct from old.joined_at then
     raise exception 'Not allowed to change role / status fields';
   end if;
@@ -389,3 +392,19 @@ update services set
   tech_intro = 'Infrastructure that deploys itself and pages no one - for apps and agents alike:',
   technologies = '{AWS,Microsoft Azure,Google Cloud,Docker,Kubernetes,Terraform,Helm,GitHub Actions,GitLab,Prometheus,Grafana,Cloudflare,Vercel,Linux,Nginx}'
 where slug = 'cloud-devops';
+
+-- ---------------- 19. team card slider on the About page --------
+-- Public About-page team slider: active members whose "Show card" box is
+-- ticked in /admin/staff. Anon-safe: exposes only the card's own fields.
+create or replace function public_team_cards()
+returns table (role_name text, role_display text, full_name text, avatar_url text, bio text)
+language sql stable security definer set search_path = public as $$
+  select r.name, r.display_name, p.full_name, p.avatar_url, p.bio
+    from profiles p
+    join roles r on r.id = p.role_id
+   where p.is_active and p.show_card
+   order by case r.name when 'ceo' then 1 when 'cto' then 2 when 'coo' then 3 else 4 end,
+            p.joined_at nulls last, p.full_name
+$$;
+revoke all on function public_team_cards from public;
+grant execute on function public_team_cards to anon, authenticated;

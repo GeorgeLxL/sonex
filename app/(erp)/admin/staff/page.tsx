@@ -62,6 +62,7 @@ export default async function StaffPage({
       department_id: p.department_id,
       department_name: (p.departments as { name: string } | null)?.name ?? null,
       is_active: p.is_active,
+      show_card: p.show_card ?? false,
       joined_at: p.joined_at,
       work_start: p.work_start ?? "09:00",
       work_end: p.work_end ?? "18:00",

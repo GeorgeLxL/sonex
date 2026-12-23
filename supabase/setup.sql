@@ -85,6 +85,7 @@ create table profiles (
   work_start    time not null default '09:00',  -- local working hours
   work_end      time not null default '18:00',  -- (window may cross midnight)
   is_active     boolean not null default true,
+  show_card     boolean not null default false,    -- card on the About page team slider
   joined_at     date,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
@@ -151,6 +152,7 @@ begin
      or new.is_active is distinct from old.is_active
      or new.email is distinct from old.email
      or new.department_id is distinct from old.department_id
+     or new.show_card is distinct from old.show_card
      or new.joined_at is distinct from old.joined_at then
     raise exception 'Not allowed to change role / status fields';
   end if;
@@ -171,24 +173,20 @@ create table site_content (
 create trigger trg_site_content_updated before update on site_content
   for each row execute function set_updated_at();
 
--- Public About-page leadership cards (COO toggles via site_content
--- 'about.leadership'); anon-safe: never exposes the profiles table.
-create or replace function public_leadership()
-returns table (role_name text, full_name text, avatar_url text, bio text)
+-- Public About-page team slider: active members whose "Show card" box is
+-- ticked in /admin/staff. Anon-safe: exposes only the card's own fields.
+create or replace function public_team_cards()
+returns table (role_name text, role_display text, full_name text, avatar_url text, bio text)
 language sql stable security definer set search_path = public as $$
-  select r.name, p.full_name, p.avatar_url, p.bio
+  select r.name, r.display_name, p.full_name, p.avatar_url, p.bio
     from profiles p
     join roles r on r.id = p.role_id
-   where p.is_active
-     and r.name in ('ceo', 'cto')
-     and coalesce(
-       ((select value from site_content where key = 'about.leadership')
-          ->> ('show_' || r.name))::boolean,
-       true)
-   order by case r.name when 'ceo' then 1 else 2 end
+   where p.is_active and p.show_card
+   order by case r.name when 'ceo' then 1 when 'cto' then 2 when 'coo' then 3 else 4 end,
+            p.joined_at nulls last, p.full_name
 $$;
-revoke all on function public_leadership from public;
-grant execute on function public_leadership to anon, authenticated;
+revoke all on function public_team_cards from public;
+grant execute on function public_team_cards to anon, authenticated;
 
 -- Public author card for blog posts: name, avatar and role for one author.
 -- Security definer so anonymous blog readers can see it (profiles are RLS-
@@ -1297,7 +1295,6 @@ insert into site_content (key, value) values
   ('about.mission', '{"mission": "Ship ambitious ideas as dependable software.", "vision": "Become the technology partner growing companies trust with their core systems."}'),
   ('about.values', '{"values": [{"title": "Craftsmanship", "body": "We sweat the details others skip - tests, monitoring, documentation."}, {"title": "Transparency", "body": "Honest estimates, visible progress, no hidden charges."}, {"title": "Ownership", "body": "We treat your product like ours, long after launch day."}, {"title": "Speed", "body": "Weekly demos and short feedback loops - momentum is a feature."}]}'),
   ('about.stats',  '{"stats": [{"label": "Transformation experts", "value": "20+"}, {"label": "Solutions designed", "value": "500+"}, {"label": "Industries mastered", "value": "10+"}, {"label": "Client retention", "value": "94%"}]}'),
-  ('about.leadership', '{"show_ceo": true, "show_cto": true}'),
   ('careers.why',  '{"title": "Why join us", "body": "Work with senior peers on products that actually ship. Sane deadlines, no on-call heroics, remote-first and async-friendly - with a real budget for your growth."}'),
   ('careers.benefits', '{"benefits": ["Remote-first, flexible hours", "Annual learning budget", "Top-spec hardware of your choice", "Private health insurance", "Paid conference trips", "Profit-share bonus"]}'),
   ('careers.process', '{"steps": ["Application review", "Intro call (30 min)", "Technical conversation about real work", "Team fit chat", "Offer"]}'),

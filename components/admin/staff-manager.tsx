@@ -18,6 +18,7 @@ export interface StaffRow {
   department_id: string | null;
   department_name: string | null;
   is_active: boolean;
+  show_card: boolean;
   joined_at: string | null;
   work_start: string;
   work_end: string;
@@ -41,6 +42,7 @@ export function StaffManager({
   const [resetFor, setResetFor] = useState<StaffRow | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
 
   // Self-registered accounts waiting for activation (no joined_at yet).
   const pendingApproval = staff.filter((s) => !s.is_active && !s.joined_at);
@@ -48,6 +50,15 @@ export function StaffManager({
   async function approve(s: StaffRow) {
     setError(null);
     const result = await updateStaff(s.id, { is_active: true });
+    if (!result.ok) setError(result.error ?? "Failed");
+    else router.refresh();
+  }
+
+  async function toggleCard(s: StaffRow) {
+    setError(null);
+    setTogglingId(s.id);
+    const result = await updateStaff(s.id, { show_card: !s.show_card });
+    setTogglingId(null);
     if (!result.ok) setError(result.error ?? "Failed");
     else router.refresh();
   }
@@ -88,6 +99,8 @@ export function StaffManager({
 
       <p className="mb-3 text-xs text-muted">
         Staff create their own accounts at /register — new accounts appear above for approval.
+        Tick &ldquo;Show card&rdquo; to put an active member in the team slider on the About page
+        (photo, name, role and bio come from their profile).
       </p>
 
       {staff.length === 0 && <Empty>No staff yet.</Empty>}
@@ -100,6 +113,7 @@ export function StaffManager({
               <th className="px-3 py-2 font-medium">Role</th>
               <th className="px-3 py-2 font-medium">Department</th>
               <th className="px-3 py-2 font-medium">Status</th>
+              <th className="px-3 py-2 font-medium">Show card</th>
               <th className="w-24 px-3 py-2" />
             </tr>
           </thead>
@@ -124,6 +138,15 @@ export function StaffManager({
                 <td className="px-3 py-2 text-muted">{s.department_name ?? "—"}</td>
                 <td className="px-3 py-2">
                   {s.is_active ? <Badge tone="success">active</Badge> : <Badge tone="danger">inactive</Badge>}
+                </td>
+                <td className="px-3 py-2">
+                  <input
+                    type="checkbox"
+                    aria-label={`Show ${s.full_name}'s card on the About page`}
+                    checked={s.show_card}
+                    disabled={togglingId === s.id || (s.role_name === "coo" && !meIsCoo)}
+                    onChange={() => toggleCard(s)}
+                  />
                 </td>
                 <td className="px-3 py-2">
                   <div className="flex justify-end gap-1">

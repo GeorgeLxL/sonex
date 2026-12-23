@@ -16,6 +16,7 @@ const staffPatchSchema = z.object({
   role_id: z.string().uuid().optional(),
   department_id: z.string().uuid().nullable().optional(),
   is_active: z.boolean().optional(),
+  show_card: z.boolean().optional(),
   work_start: z.string().regex(/^\d{2}:\d{2}$/).optional(),
   work_end: z.string().regex(/^\d{2}:\d{2}$/).optional(),
 });
@@ -62,6 +63,7 @@ export async function updateStaff(userId: string, input: unknown): Promise<Actio
     });
   }
   revalidatePath("/admin/staff");
+  revalidatePath("/about");
   return { ok: true };
 }
 
